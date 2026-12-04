@@ -318,7 +318,7 @@
 </tbody>
 </table>
 <p>Basis: <code>_sessions/_cost/*.json</code>. <strong>Result:</strong> right after a summary the conversation read 243k per request (S2) and 273k (S3b); as the same conversation grew through Build it read 508k, about 2.1 times as much. The S1 tail, late in another long conversation, read 486k. The data support the assumption in direction: per-request cost rises with conversation length, and a fresh start (or summary) resets it. <strong>Confounds:</strong> Build reads more large tool outputs (captures, PBIR files) than Design, so part of the rise is work type, not length; and the instruction share is similar (67.7% in S2, 57.6% in S3), so the base context is not what grew. <strong>Conclusion:</strong> not settled by one project, but a 2x gap is large enough that the split at Build should stay the default, and continuing in place should be the owner's explicit choice, as it was here.</p>
-<h2 id='c7'>C7 - Folder disposition (proposed; nothing moved without the owner's yes)</h2>
+<h2 id='c7'>C7 - Folder disposition (owner yes 2026-12-05 00:12 MYT; executed)</h2>
 <table>
 <thead>
 <tr>
@@ -344,9 +344,14 @@
 <td>What the exit checks and C1 counts cite</td>
 </tr>
 <tr>
-<td><code>02_Build/_probe/</code> earlier rounds: <code>captures_v1/</code>, <code>captures_final/</code>, <code>pages_v1/</code> to <code>pages_v5/</code>, <code>render_gate_vm/</code>, <code>render_gate_win/</code>, <code>render_gate_final_vm/</code>, <code>render_gate_final_win/</code></td>
-<td>Archive to <code>02_Build/_probe/_Archive/</code></td>
+<td><code>02_Build/_probe/</code> earlier rounds no record cites: <code>captures_v1/</code>, <code>pages_v1/</code>, <code>pages_v3/</code>, <code>pages_v4/</code>, <code>pages_v5/</code>, <code>render_gate_vm/</code></td>
+<td>Archived to <code>02_Build/_probe/_Archive/</code></td>
 <td>Superseded by the card-fix build; kept for the history of the rework</td>
+</tr>
+<tr>
+<td><code>02_Build/_probe/</code> earlier rounds the build record cites: <code>captures_final/</code>, <code>pages_v2/</code>, <code>render_gate_win/</code>, <code>render_gate_final_vm/</code>, <code>render_gate_final_win/</code></td>
+<td>Keep, evidence (not moved)</td>
+<td>A consumer grep before the move found them cited in <code>BUILD_RECORD.md</code> and HANDOVER_S3; moving them would break the citations</td>
 </tr>
 <tr>
 <td><code>03_Publish/README.md</code>, <code>deck/</code>, <code>img/</code>, <code>_build_guide.py</code>, <code>build_public_repo.py</code>, <code>scrub_allowlist.txt</code>, <code>repo/</code></td>
@@ -355,7 +360,7 @@
 </tr>
 <tr>
 <td><code>03_Publish/repo_p39.tar</code></td>
-<td>Delete (to <code>_to_delete/p39_publish/</code>)</td>
+<td>Delete: moved to <code>_to_delete/p39_publish/</code></td>
 <td>Transport copy of <code>repo/</code> for the cloud shell</td>
 </tr>
 <tr>
@@ -428,4 +433,5 @@
 </tbody>
 </table>
 <p>Tool calls on record: 355 (S3b 49; S3's 196 are the whole read's calls minus the S2 read's, per group). No money figure: no price list is recorded for this model.</p>
-<p><strong>What these figures are not: a floor, not a total.</strong> Two stretches have no usage on record, each named: S2 before its summary (most of Design: storyline, data generator, recount, audit, package) and Publish between the S3 read and the next summary (repo push, guide, portfolio card, outside checks). The reply that answers the last usage read is not counted either. The S1 read also carries the engine v215 work, which is not P39's. Ledger row appended to <code>_ENGINE/reference/PROJECT_COST_LEDGER.md</code> and marked FLOOR.</p><footer><p><small>C4: generated from <code>04_Close/CLOSURE.md</code> by <code>build_p39_closure.py</code>. No external assets.</small></p></footer></body></html>
+<p><strong>What these figures are not: a floor, not a total.</strong> Two stretches have no usage on record, each named: S2 before its summary (most of Design: storyline, data generator, recount, audit, package) and Publish between the S3 read and the next summary (repo push, guide, portfolio card, outside checks). The reply that answers the last usage read is not counted either. The S1 read also carries the engine v215 work, which is not P39's. Ledger row appended to <code>_ENGINE/reference/PROJECT_COST_LEDGER.md</code> and marked FLOOR.</p>
+<p>Post-move checks (2026-12-05): <code>scrub_check.py</code> over <code>04_Close/</code> CLEAN (3 files, 41,163 bytes read); <code>validate_pbip.py</code> over <code>02_Build/report</code> 0 errors, 0 warnings (46 of 46 visual.json read). The owner deletes <code>_to_delete/p39_publish/</code> himself.</p><footer><p><small>C4: generated from <code>04_Close/CLOSURE.md</code> by <code>build_p39_closure.py</code>. No external assets.</small></p></footer></body></html>
