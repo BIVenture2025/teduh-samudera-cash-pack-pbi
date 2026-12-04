@@ -1,0 +1,416 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>P39 closure: 13-Week Cash and Liquidity Pack</title><style>body{font:16px/1.55 Calibri,Arial,sans-serif;color:#1B2A3A;max-width:920px;margin:2rem auto;padding:0 1rem}h1{font:700 1.8rem Cambria,serif}h2{font:700 1.35rem Cambria,serif;margin-top:2.2rem;border-top:2px solid #D5DEE8;padding-top:1rem}h3{font:700 1.1rem Cambria,serif}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.9rem}th{background:#1F4E79;color:#fff;text-align:left}th,td{border:1px solid #D5DEE8;padding:.35rem .5rem;vertical-align:top}code{background:#F3F5F8;padding:0 .2em}.lead{background:#F3F5F8;border-left:4px solid #C0492F;padding:.8rem 1rem}nav a{margin-right:.8rem}</style></head><body><p class='lead'><b>P39 closure, 2026-12-04.</b> A 13-week cash and liquidity pack for fictional Teduh Samudera Energy: a five-page Power BI report (PBIP) that answers one question every Friday, are we safe for the next thirteen weeks. Cash stays above the RM 150 m buffer in 12 of 13 weeks and a RM 23.6 m RC draw covers the week ending 5 Feb 2027. Fourteen headline figures equal an independent recount; 99 of 99 weeks close. Findings: every skipped gate came back as owner review; per-request cost doubled as one conversation grew through Build. Cost is a floor. Fictional company, synthetic data.</p><nav><a href='#c1'>C1</a><a href='#c2'>C2</a><a href='#c3'>C3</a><a href='#c5'>C5</a><a href='#c6'>C6</a><a href='#c7'>C7</a><a href='#c8'>C8</a></nav><h1>P39 closure: 13-Week Cash and Liquidity Pack</h1>
+<p><strong>Compiled 2026-12-04, about 23:55 MYT (Cowork, Opus 5.5).</strong> Report, sample data, portfolio; fictional Teduh Samudera Energy (the company of P35 and P38). Three sessions on the record: S1 Discover (24 Nov, inside the P38 conversation), S2 Design and S3 Build, Publish and Close (4 Dec, one conversation, after the optimization work). Every figure names its source. C4 is this file rendered to <code>P39_Closure.html</code> and shipped as <code>docs/closure.html</code> in the public repo. C1 to C8 are sections of this one file (Skill 10 amendment of 2026-12-04, optimization plan D1).</p>
+<h2 id='c1'>C1 - Stage-by-stage post-mortem</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Planned (brief §9)</th>
+<th>Actual</th>
+<th>Hiccup</th>
+<th>Learning</th>
+<th>Pivot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discover (G1)</td>
+<td>Brief; probes P0, P1, P2, P3</td>
+<td>P0, P2, P3 PASS; P1 (owner edits a Claude Design artboard) moved to Design; G1 accepted 24 Nov</td>
+<td>Ran inside the P38 conversation after P38 closed; the engine v215 work (runner heartbeat, template runner) sits in the same usage read</td>
+<td>HANDOVER_S1</td>
+<td>Brief Rev 2</td>
+</tr>
+<tr>
+<td>Design (G2)</td>
+<td>One session with Discover; canvas pilot, package, contracts, second-agent audit</td>
+<td>Separate session. Owner picked storyline A "Are we safe?" and retired the canvas, so P1 never ran. Data generator (seed 39, 99 weeks close), recount (14 facts), audit (agreed every headline to RM 1,000, found one path error, fixed). G2a approved; owner chose a two-step look gate (G2b)</td>
+<td>Most of Design was summarised before a usage read (cost gap, C8)</td>
+<td>6 inbox rows "P39 Design"</td>
+<td>Brief Rev 4: canvas retired, component 10 dropped, G2b agreed</td>
+</tr>
+<tr>
+<td>Build (G3)</td>
+<td>Sonnet, a new session; G2b page 1 first</td>
+<td>Opus, same conversation, "build all in one go" (owner); G2b skipped at his word. Generators wrote 13 tables, 98 measures, 3 UDFs, 9 relationships, 5 pages, 46 visuals; every exit check passed on 44d9c96217de</td>
+<td>18 measures in error at first open (renamed cash-call columns still named by source); pivotTable <code>general.textSize</code> and slicer height 64 failed the official CLI; matrix has no subtotal switches; <code>device_commit_files</code> landed an old file once (S053)</td>
+<td>5 inbox rows "P39 Build"</td>
+<td>BUILD_RECORD deviations: computed titles, theme navy, card "M", dropdown slicer</td>
+</tr>
+<tr>
+<td>Owner review</td>
+<td>Not planned (one redesign is budgeted for a Report whose look the owner directs, router §3)</td>
+<td>"The card looks very cluttered": KPI card rebuilt (no accent bar, no divider, no label band, 108 px); all checks re-run, build 3ab0c052f34a to 44d9c96217de</td>
+<td><code>lineTransparency</code> did not hide the rule; <code>cardCalloutArea</code> padding cut the value</td>
+<td>Inbox row "owner review"</td>
+<td>pbir_kit card shape</td>
+</tr>
+<tr>
+<td>Publish (G4)</td>
+<td>Sonnet, new session, after the owner's yes</td>
+<td>Same conversation (owner: "do it here"). Repo pushed 54ca7bb (105 files), Pages on, guide, portfolio card 27 live (site 1c3943d), deck of 13 slides; checked from outside (repo, raw README, zip, guide images, card, card image all 200)</td>
+<td><code>add_repo</code> refused before the repo existed; WebFetch rate-limited (curl from the cloud shell instead); guide images read "not complete" while lazy-loading</td>
+<td>L-P39-1 to L-P39-3 (C5)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Close (G5)</td>
+<td>Skill 10</td>
+<td>This file, TE2 full BPA, cost merge and ledger row, lessons, handover, kickoff</td>
+<td><code>--merge</code> counted no S3 tool calls (groups sat under <code>whole_read_since_summary</code>)</td>
+<td>L-P39-4</td>
+<td>S3 JSON reshaped, every field kept</td>
+</tr>
+</tbody>
+</table>
+<h3>Patterns across stages</h3>
+<ul>
+<li><strong>The plan's session and model routing did not survive contact with the owner's pace.</strong> The brief planned three sessions with Sonnet for Build and Publish. The owner chose to continue in the open conversation three times ("do it here", "build all in one go", "do it here"); Build and Publish ran on Opus. Nothing broke; the cost of it is in C6.</li>
+<li><strong>Every gate that was skipped came back as owner review.</strong> G2b (look check on page 1 before pages 2 to 5) was skipped; the owner's first look at the built pages found the KPI cards cluttered, and all 46 visuals were regenerated and re-checked once. One redesign round is what the router budgets, so this stayed inside plan, but it moved the look check from one page to five.</li>
+<li><strong>Read-backs caught what success messages did not, again.</strong> The 18 measure errors showed only when Desktop opened the model; one file commit reported "written" and was the previous version (sha1 on the device caught it); guide images looked broken and decoded fine.</li>
+</ul>
+<h3>Counts asserted in this project, enumerated</h3>
+<table>
+<thead>
+<tr>
+<th>Count</th>
+<th>Value</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actual weeks that close</td>
+<td>99 of 99</td>
+<td><code>data/control_totals.json</code>; <code>recount.py</code></td>
+</tr>
+<tr>
+<td>Forecast snapshots</td>
+<td>47 Fridays (Jan 2026 to 20 Nov 2026)</td>
+<td><code>generate_data.py</code>; outcome check over 47</td>
+</tr>
+<tr>
+<td>Headline facts</td>
+<td>14; model equals all 14</td>
+<td><code>answer_check.py</code> facts, <code>checks/facts.json</code></td>
+</tr>
+<tr>
+<td>Model</td>
+<td>13 tables, 9 relationships (0 orphan rows), 98 measures, 3 UDFs, 51 columns</td>
+<td>BUILD_RECORD; TE2 object count (tables 13, columns 51, measures 98)</td>
+</tr>
+<tr>
+<td>Report</td>
+<td>5 pages, 46 visuals; 46 of 46 stable in Desktop</td>
+<td><code>capture_visuals.py</code>; pbir scan "46 planned, 0 skipped"</td>
+</tr>
+<tr>
+<td>Inspector rules</td>
+<td>244 checks, 0 findings</td>
+<td><code>pbi_inspector</code> run on 44d9c96217de</td>
+</tr>
+<tr>
+<td>Regenerate and diff</td>
+<td>80 files identical</td>
+<td><code>02_Build/_probe/REGEN_DIFF_2026-12-04.txt</code></td>
+</tr>
+<tr>
+<td>TE2 full BPA</td>
+<td>71 rules over 13 tables, 51 columns, 98 measures; 288 lines: 47 Error, 156 Warning</td>
+<td><code>02_Build/_probe/te2/</code> (C5, item 5)</td>
+</tr>
+<tr>
+<td>Public repo</td>
+<td>105 files plus LICENSE and .nojekyll; GUID census 183, all uuid5 from the P39 namespace</td>
+<td><code>build_public_repo.py</code>; <code>scrub_allowlist.txt</code></td>
+</tr>
+<tr>
+<td>Deck</td>
+<td>13 slides (10 + 3 appendix); validate.py PASSED</td>
+<td><code>03_Publish/deck/</code></td>
+</tr>
+<tr>
+<td>Lessons</td>
+<td>6 Design + 5 Build + 1 owner review + 4 Close = 16 inbox rows</td>
+<td><code>_ENGINE/LESSONS_INBOX.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id='c2'>C2 - Plan vs actual</h2>
+<table>
+<thead>
+<tr>
+<th>Planned item</th>
+<th>Class</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brief, probes P0, P2, P3</td>
+<td>Delivered as specified</td>
+<td></td>
+</tr>
+<tr>
+<td>Probe P1 and the Claude Design canvas (component 10)</td>
+<td>Not delivered</td>
+<td>Owner retired the canvas in Design; <code>stack_blocks.csv</code> marks it retired</td>
+</tr>
+<tr>
+<td>Design Package, contracts, second-agent audit</td>
+<td>Delivered as specified</td>
+<td>One audit error fixed before the gate</td>
+</tr>
+<tr>
+<td>G2b look gate on page 1</td>
+<td>Not delivered</td>
+<td>Skipped at the owner's word; replaced in effect by the card review</td>
+</tr>
+<tr>
+<td>November 2026 feature probe (style presets, list slicer, date-picker default)</td>
+<td>Not delivered</td>
+<td>In <code>NEXT_VERSION.md</code>; the slicer is the standard dropdown</td>
+</tr>
+<tr>
+<td>Report: 4 pages plus a guide</td>
+<td>Delivered as specified</td>
+<td>5 pages, 46 visuals</td>
+</tr>
+<tr>
+<td>Build on Sonnet in a new session</td>
+<td>Delivered differently</td>
+<td>Opus, same conversation</td>
+</tr>
+<tr>
+<td>Exit checks, render gate, regenerate-and-diff</td>
+<td>Delivered as specified</td>
+<td>All on 44d9c96217de</td>
+</tr>
+<tr>
+<td>KPI card redesign</td>
+<td>Added unplanned</td>
+<td>Owner review; inside the one-redesign budget</td>
+</tr>
+<tr>
+<td>Publish: repo, guide, deck, card</td>
+<td>Delivered as specified</td>
+<td>Same conversation, not a new Sonnet session</td>
+</tr>
+<tr>
+<td>Close: C1 to C8, TE2, cost row</td>
+<td>Delivered as specified</td>
+<td>Ledger row is a floor</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sessions:</strong> 3 against a budget of 3 (hard stop 4). The labels hide that S2 and S3 are one conversation, and S1 is the tail of P38's.</p>
+<p><strong>Avoidable or discovery.</strong> Of the rework, the 18 measure errors were avoidable: the generator renamed three columns and the measures kept the source names; a lint for "measure names a column the table does not declare" would have caught it before Desktop (Build lesson, lint candidate). The CLI property failures were half avoidable: <code>visual_formatting_props.json</code> was stale. The card clutter was discovery in the sense that the P35 card shape had passed its own review, but it was also the cost of skipping G2b: a one-page look check would have found it on one page. Weighting by the work redone (18 measures pushed live; 46 visuals regenerated twice), roughly two thirds avoidable, one third discovery. The basis is a count of rework events, not time, since active time is not measured for Cowork sessions.</p>
+<h2 id='c3'>C3 - Comparison with P35 (Opex Variance and Forecast Pack)</h2>
+<p>P35 is the comparable project: same company, Report type, same theme (CFPA Executive), same generator pattern (<code>build_model.py</code>, <code>build_report.py</code>, <code>pbir_kit</code>) and the same Publish shape. Its state was read from its ledger row and its <code>04_Close</code> record, not its folder name.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>P35</th>
+<th>P39</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question</td>
+<td>Is opex on budget, and where does FY2027 land?</td>
+<td>Are we safe for 13 weeks?</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>12 tables, 101 measures, 16 relationships</td>
+<td>13 tables, 98 measures, 9 relationships, 3 UDFs</td>
+</tr>
+<tr>
+<td>Report</td>
+<td>4 pages, 38 visuals</td>
+<td>5 pages, 46 visuals</td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>Statistical forecast, backtested; the baseline won</td>
+<td>No model: the treasury forecast kept as 47 snapshots; accuracy measured</td>
+</tr>
+<tr>
+<td>Sessions on record</td>
+<td>4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Requests on record</td>
+<td>267</td>
+<td>227</td>
+</tr>
+<tr>
+<td>Tool calls per request</td>
+<td>1.29</td>
+<td>1.35</td>
+</tr>
+<tr>
+<td>Cache read per request</td>
+<td>289,297</td>
+<td>474,270</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reused:</strong> the generators' structure, pbir_kit, the theme, the README and guide builders, the deck builder (adapted), the scrub and rebuild gates.
+<strong>What P39 learned that P35's record does not reflect:</strong> the P35 KPI card shape (accent bar, divider, banded reference label) reads as cluttered to the owner; P39 changed it in its own generator, and the pbir_kit default still carries the P35 shape (inbox row, owner review).
+<strong>P35 numbers P39 can correct:</strong> none found.</p>
+<h2 id='c5'>C5 - What to do better next project</h2>
+<p><strong>What I did wrong</strong>
+1. Renamed columns in the generator without renaming the measures that use them: 18 measures in error at first open (HANDOVER_S3 item 6).
+2. Trusted <code>visual_formatting_props.json</code> for pivotTable; the official CLI disagreed (inbox row, P39 Build).
+3. Called <code>add_repo</code> before the repository existed; it failed and had to be retried after creation (L-P39-1).
+4. Saved the S3 usage file by subtraction with its groups under a sub-key, so <code>--merge</code> counted 110 tool calls instead of 306 (L-P39-4).</p>
+<p><strong>What the owner did that cost time</strong>
+- Skipping G2b moved the look check from one page to five, and the card rework then touched every page with cards. The owner's call was reasonable on pace; its cost was one regenerate, re-check and re-capture round.
+- Continuing in one conversation for Design, Build and Publish raised the cache read per request (C6).</p>
+<p><strong>What the owner did that was right</strong>
+- Retiring the canvas pilot early, before it ate Design time with an unproven channel.
+- Judging the cards on the rendered page, not the mock-up: the clutter was invisible in the SVG mock and obvious in Desktop.</p>
+<p><strong>Ranked by expected value</strong>
+1. Lint: a measure that names <code>Table[Column]</code> where the generated table does not declare that column. Cost: one rule in <code>lint_tmdl</code>; evidence: 18 errors in one build. (Build inbox row, already filed.)
+2. pbir_kit <code>kpi_card</code> default to the P39 clean shape. Cost: one function; evidence: owner review. (Inbox row filed.)
+3. Usage file by subtraction must carry <code>usage.groups</code> with per-group calls minus the earlier read, or <code>--merge</code> should read <code>whole_read_since_summary</code>. Cost: a few lines in <code>capture_session_cost.py</code>. (L-P39-4.)
+4. Format strings on text measures: TE2's only Error rule (47 hits) is the title and alt-text measures. Either set a format string on them in the generator or add the overlay to the TE2 run so the full BPA exits 0 on a clean build. Also worth a look: "Model should have a date table" (1 warning) and "Remove unnecessary measures" (10).
+5. Guide checks: decode images by fetching them, never by <code>img.complete</code>, which reads false while lazy-loading (L-P39-2; P38 had the same symptom).</p>
+<h2 id='c6'>C6 - Test one assumption: "splitting sessions at a gate keeps the cost per request down"</h2>
+<p>The brief planned a split at G2 and a new session for Build (SESSION_PLANNING split rule). P39 broke it: Design, Build and Publish ran in one conversation. The records give cache read per request for each segment.</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th style="text-align: right;">Requests</th>
+<th style="text-align: right;">Cache read</th>
+<th style="text-align: right;">Cache read per request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1 (tail of the P38 conversation)</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">28,193,152</td>
+<td style="text-align: right;">486,089</td>
+</tr>
+<tr>
+<td>S2 (Design, after a summary)</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">5,828,159</td>
+<td style="text-align: right;">242,840</td>
+</tr>
+<tr>
+<td>S3 (Build and card review, same conversation, continuing)</td>
+<td style="text-align: right;">145</td>
+<td style="text-align: right;">73,637,982</td>
+<td style="text-align: right;">507,848</td>
+</tr>
+</tbody>
+</table>
+<p>Basis: <code>_sessions/_cost/*.json</code>. <strong>Result:</strong> right after a summary the conversation read 243k per request; as the same conversation grew through Build it read 508k, about 2.1 times as much. The S1 tail, late in another long conversation, read 486k. The data support the assumption in direction: per-request cost rises with conversation length, and a fresh start (or summary) resets it. <strong>Confounds:</strong> Build reads more large tool outputs (captures, PBIR files) than Design, so part of the rise is work type, not length; and the instruction share is similar (67.7% in S2, 57.6% in S3), so the base context is not what grew. <strong>Conclusion:</strong> not settled by one project, but a 2x gap is large enough that the split at Build should stay the default, and continuing in place should be the owner's explicit choice, as it was here.</p>
+<h2 id='c7'>C7 - Folder disposition (proposed; nothing moved without the owner's yes)</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Class</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>02_Build/report/</code>, <code>02_Build/_gen/</code>, <code>02_Build/data/</code></td>
+<td>Keep, deliverable</td>
+<td>The PBIP and its generators; the CSVs let the open report refresh</td>
+</tr>
+<tr>
+<td><code>00_Brief/</code>, <code>01_Design/</code>, <code>02_Build/BUILD_RECORD.md</code>, <code>03_Publish/BUILD_RECORD.md</code></td>
+<td>Keep, evidence</td>
+<td>Brief, package, recount, audit and the build record</td>
+</tr>
+<tr>
+<td><code>02_Build/_probe/</code> final evidence: <code>captures_final2/</code>, <code>pages_v6/</code>, <code>render_gate_final2_*</code>, <code>answer_check/</code>, <code>te2/</code>, <code>cli_validate.json</code>, <code>bpa_results.json</code>, <code>REGEN_DIFF_2026-12-04.txt</code>, <code>P39_model.bim</code></td>
+<td>Keep, evidence</td>
+<td>What the exit checks and C1 counts cite</td>
+</tr>
+<tr>
+<td><code>02_Build/_probe/</code> earlier rounds: <code>captures_v1/</code>, <code>captures_final/</code>, <code>pages_v1/</code> to <code>pages_v5/</code>, <code>render_gate_vm/</code>, <code>render_gate_win/</code>, <code>render_gate_final_vm/</code>, <code>render_gate_final_win/</code></td>
+<td>Archive to <code>02_Build/_probe/_Archive/</code></td>
+<td>Superseded by the card-fix build; kept for the history of the rework</td>
+</tr>
+<tr>
+<td><code>03_Publish/README.md</code>, <code>deck/</code>, <code>img/</code>, <code>_build_guide.py</code>, <code>build_public_repo.py</code>, <code>scrub_allowlist.txt</code>, <code>repo/</code></td>
+<td>Keep, deliverable</td>
+<td>Rebuild the published repo and deck</td>
+</tr>
+<tr>
+<td><code>03_Publish/repo_p39.tar</code></td>
+<td>Delete (to <code>_to_delete/p39_publish/</code>)</td>
+<td>Transport copy of <code>repo/</code> for the cloud shell</td>
+</tr>
+<tr>
+<td><code>_to_delete/p39_publish/BUILD_RECORD_head.md</code></td>
+<td>Delete (already there)</td>
+<td>Concatenated into <code>03_Publish/BUILD_RECORD.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id='c8'>C8 - Cost</h2>
+<p><strong>Rates first</strong> (<code>tools/cost_rates.py</code> after <code>--merge</code>): tool calls per request <strong>1.35</strong> (target 2.0+); cache read per request <strong>474,270</strong>; browser share <strong>1%</strong>. Cache read per turn: no record (the usage skill does not measure turns).</p>
+<table>
+<thead>
+<tr>
+<th>S</th>
+<th>Segment and read</th>
+<th style="text-align: right;">Requests</th>
+<th style="text-align: right;">Cache read</th>
+<th style="text-align: right;">Cache write</th>
+<th style="text-align: right;">Output</th>
+<th style="text-align: right;">Instr %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Discover with engine v215, P39's share of the P38 conversation by subtraction</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">28,193,152</td>
+<td style="text-align: right;">445,330</td>
+<td style="text-align: right;">51,016</td>
+<td style="text-align: right;">67.9</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Design, the part after the context summary</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">5,828,159</td>
+<td style="text-align: right;">148,858</td>
+<td style="text-align: right;">24,567</td>
+<td style="text-align: right;">67.7</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Build and the card review, by subtraction (169 minus 24)</td>
+<td style="text-align: right;">145</td>
+<td style="text-align: right;">73,637,982</td>
+<td style="text-align: right;">808,316</td>
+<td style="text-align: right;">152,401</td>
+<td style="text-align: right;">57.6</td>
+</tr>
+<tr>
+<td>On record</td>
+<td></td>
+<td style="text-align: right;">227</td>
+<td style="text-align: right;">107,659,293</td>
+<td style="text-align: right;">1,402,504</td>
+<td style="text-align: right;">227,984</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>Tool calls on record: 306 (S3's 196 are the whole read's calls minus the S2 read's, per group). No money figure: no price list is recorded for this model.</p>
+<p><strong>What these figures are not: a floor, not a total.</strong> Two stretches have no usage on record, each named: S2 before its summary (most of Design: storyline, data generator, recount, audit, package) and everything after the S3 read (repo, guide, card, deck, this closure, the TE2 run, the handover). The S1 read also carries the engine v215 work, which is not P39's. Ledger row appended to <code>_ENGINE/reference/PROJECT_COST_LEDGER.md</code> and marked FLOOR.</p><footer><p><small>C4: generated from <code>04_Close/CLOSURE.md</code> by <code>build_p39_closure.py</code>. No external assets.</small></p></footer></body></html>
