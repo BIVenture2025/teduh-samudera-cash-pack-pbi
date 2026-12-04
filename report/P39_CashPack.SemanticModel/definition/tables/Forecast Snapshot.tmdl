@@ -1,0 +1,39 @@
+/// One row per Friday a 13-week forecast was taken; the slicer "Forecast taken".
+table 'Forecast Snapshot'
+	lineageTag: b49a5796-96d2-5ccb-9532-cf2a5d7c8f16
+
+	column snapshot_week
+		dataType: dateTime
+		isHidden
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 746437a4-ec89-5008-b403-28709c2433f7
+		summarizeBy: none
+		sourceColumn: snapshot_week
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The Friday the forecast was taken.
+	column 'Forecast taken'
+		dataType: string
+		lineageTag: 5eff963a-f429-539b-94d2-4ee46e752ba4
+		summarizeBy: none
+		sourceColumn: forecast_taken
+		sortByColumn: snapshot_week
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Forecast Snapshot' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data\FactForecast.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Weeks = Table.Distinct(Table.TransformColumnTypes(Table.SelectColumns(Promoted, {"snapshot_week"}), {{"snapshot_week", type date}}, "en-US")),
+				    Labelled = Table.AddColumn(Weeks, "forecast_taken", each Date.ToText([snapshot_week], [Format="d MMM yyyy", Culture="en-US"]), type text)
+				in
+				    Labelled
+
+	annotation PBI_ResultType = Table

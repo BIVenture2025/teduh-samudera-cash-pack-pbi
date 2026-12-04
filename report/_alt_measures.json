@@ -1,0 +1,74 @@
+[
+ [
+  "kpi_cash",
+  "Alt Cards"
+ ],
+ [
+  "kpi_undrawn",
+  "Alt Cards"
+ ],
+ [
+  "kpi_headroom",
+  "Alt Cards"
+ ],
+ [
+  "kpi_lowest",
+  "Alt Cards"
+ ],
+ [
+  "kpi_draw",
+  "Alt Cards"
+ ],
+ [
+  "closing_combo",
+  "Alt Closing"
+ ],
+ [
+  "moved_bar",
+  "Alt Moved"
+ ],
+ [
+  "flows_column",
+  "Alt Flows"
+ ],
+ [
+  "category_matrix",
+  "Alt Matrix"
+ ],
+ [
+  "wape_horizon",
+  "Alt WAPE Horizon"
+ ],
+ [
+  "capex_timing",
+  "Alt Capex"
+ ],
+ [
+  "wape_category",
+  "Alt WAPE Cat"
+ ],
+ [
+  "bias_category",
+  "Alt Bias"
+ ],
+ [
+  "late_calls",
+  "Alt Calls"
+ ],
+ [
+  "kpi_overdue",
+  "Alt Partner Cards"
+ ],
+ [
+  "kpi_late",
+  "Alt Partner Cards"
+ ],
+ [
+  "watch_partner",
+  "Alt Watch"
+ ],
+ [
+  "data_dictionary",
+  "Alt Dictionary"
+ ]
+]

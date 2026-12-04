@@ -1,0 +1,62 @@
+/// One row per cash flow category: receipts and payments.
+table DimCategory
+	lineageTag: b4b69a59-8a00-501a-a1c5-62a98742625e
+
+	column category_key
+		dataType: string
+		isHidden
+		lineageTag: 1312dd53-7292-588c-be88-f4793fb5866d
+		summarizeBy: none
+		sourceColumn: category_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Cash flow category.
+	column category
+		dataType: string
+		lineageTag: 2ad2d9b3-cceb-5b51-b2ae-feec350aa1cb
+		summarizeBy: none
+		sourceColumn: category
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Receipt or Payment.
+	column direction
+		dataType: string
+		lineageTag: 16294cb0-a947-5085-969c-d27b87fe8f80
+		summarizeBy: none
+		sourceColumn: direction
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Operating, investing or financing.
+	column category_group
+		dataType: string
+		lineageTag: 1f2f6539-5f5d-5eac-b1f5-628085a2c752
+		summarizeBy: none
+		sourceColumn: category_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2d22219a-8a18-5269-9e58-5df2cc8f40e8
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCategory = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data\DimCategory.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"category_key", type text}, {"category", type text}, {"direction", type text}, {"category_group", type text}, {"sort_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

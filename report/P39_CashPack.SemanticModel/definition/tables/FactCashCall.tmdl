@@ -1,0 +1,108 @@
+/// One row per cash call: billed to a non-operating partner on the 1st for last month's spend, due on the 15th.
+table FactCashCall
+	lineageTag: d61c39e6-c85e-5806-920c-0d40cdf8d26c
+
+	/// Cash call reference.
+	column Call
+		dataType: string
+		lineageTag: b7e22744-6b20-5613-8d61-aa3822284194
+		summarizeBy: none
+		sourceColumn: call_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column partner_key
+		dataType: string
+		isHidden
+		lineageTag: 70d45601-98e4-5afb-a389-77bda649889c
+		summarizeBy: none
+		sourceColumn: partner_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Production sharing contract.
+	column PSC
+		dataType: string
+		lineageTag: 073afb41-e4e8-56e0-9e30-c6f8e56b6004
+		summarizeBy: none
+		sourceColumn: psc
+
+		annotation SummarizationSetBy = Automatic
+
+	column Billed
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7dc533d0-9f0b-55aa-ada2-86d94bf83aca
+		summarizeBy: none
+		sourceColumn: billed_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Due
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bf565848-554c-50e3-81f8-66f6f914fc88
+		summarizeBy: none
+		sourceColumn: due_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_rm
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 0d14ca1b-a452-5068-bd45-ffd52299bc8f
+		summarizeBy: none
+		sourceColumn: amount_rm
+
+		annotation SummarizationSetBy = Automatic
+
+	column paid_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 1ef3df8d-91ba-59de-93f0-8552de24e21e
+		summarizeBy: none
+		sourceColumn: paid_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Month billed, for charts.
+	column 'Billed month'
+		dataType: string
+		lineageTag: 7da4b980-35b5-5924-b20e-7e32aa9e8195
+		summarizeBy: none
+		sourceColumn: billed_month
+		sortByColumn: billed_month_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column billed_month_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ca996410-2494-580f-9424-b1e307e01695
+		summarizeBy: none
+		sourceColumn: billed_month_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactCashCall = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data\FactCashCall.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"call_id", type text}, {"partner_key", type text}, {"psc", type text}, {"billed_date", type date}, {"due_date", type date}, {"amount_rm", type number}, {"paid_date", type date}}, "en-US"),
+				    Mon = Table.AddColumn(Typed, "billed_month", each Date.ToText([billed_date], [Format="MMM yy", Culture="en-US"]), type text),
+				    MonSort = Table.AddColumn(Mon, "billed_month_sort", each Date.Year([billed_date]) * 100 + Date.Month([billed_date]), Int64.Type)
+				in
+				    MonSort
+
+	annotation PBI_ResultType = Table

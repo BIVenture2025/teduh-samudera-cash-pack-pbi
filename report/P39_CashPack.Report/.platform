@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "P39_CashPack"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e5d940f4-fe06-585b-8fc5-9e28f24b969c"
+  }
+}

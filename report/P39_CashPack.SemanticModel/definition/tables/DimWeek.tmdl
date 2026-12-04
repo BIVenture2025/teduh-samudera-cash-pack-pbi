@@ -1,0 +1,83 @@
+/// Week table: every Friday week end from 27 Dec 2024 to 19 Feb 2027 (fixed bounds; a data-driven bound evaluates before the data loads and fails).
+table DimWeek
+	lineageTag: 1a75b4de-fd7b-5df9-8f6d-3cbf3143c774
+
+	/// Friday the week ends.
+	column week_end
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 51836cc0-c1f1-5d3d-965c-f5b4a6d3ea63
+		summarizeBy: none
+		sourceColumn: [week_end]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Week ending, short (27 Nov).
+	column Week
+		dataType: string
+		lineageTag: 5695e96d-4055-5710-b5b7-2d797fe278a3
+		summarizeBy: none
+		sourceColumn: [Week]
+		sortByColumn: week_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Week ending, long (27 Nov 2026).
+	column 'Week ending'
+		dataType: string
+		lineageTag: fd350d22-ab01-5f9c-b275-ba63a57ba786
+		summarizeBy: none
+		sourceColumn: [Week ending]
+		sortByColumn: week_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8e50d464-872a-5a27-967b-01ebd269e0cf
+		summarizeBy: none
+		sourceColumn: [week_sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Month-end week (holds the 1st of the next month), the week before it, or another week.
+	column 'Week of month'
+		dataType: string
+		lineageTag: 17a2708c-8adb-5fc2-9003-7d8cb37ef27a
+		summarizeBy: none
+		sourceColumn: [Week of month]
+		sortByColumn: wom_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column wom_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bed99817-2ce2-5097-bd97-eb5fa577d802
+		summarizeBy: none
+		sourceColumn: [wom_sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimWeek = calculated
+		mode: import
+		source =
+				VAR _fri = FILTER ( CALENDAR ( DATE ( 2024, 12, 27 ), DATE ( 2027, 2, 19 ) ), WEEKDAY ( [Date] ) = 6 )
+				RETURN
+				    SELECTCOLUMNS (
+				        _fri,
+				        "week_end", [Date],
+				        "Week", FORMAT ( [Date], "d mmm", "en-US" ),
+				        "Week ending", FORMAT ( [Date], "d mmm yyyy", "en-US" ),
+				        "week_sort", YEAR ( [Date] ) * 10000 + MONTH ( [Date] ) * 100 + DAY ( [Date] ),
+				        "Week of month", IF ( DAY ( [Date] + 1 ) <= 7, "Month-end week", IF ( DAY ( [Date] + 8 ) <= 7, "Week before month end", "Other weeks" ) ),
+				        "wom_sort", IF ( DAY ( [Date] + 1 ) <= 7, 2, IF ( DAY ( [Date] + 8 ) <= 7, 1, 3 ) )
+				    )
+
+	annotation PBI_ResultType = Table

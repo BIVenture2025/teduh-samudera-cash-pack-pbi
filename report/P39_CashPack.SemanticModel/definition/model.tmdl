@@ -1,0 +1,30 @@
+model Model
+	culture: en-MY
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-MY
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder","FactCashFlow","FactForecast","FactBankBalance","FactRC","FactCashCall","DimCategory","DimPartner","DimAccount","Forecast Snapshot","Policy","_measures"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table FactCashFlow
+ref table FactForecast
+ref table FactBankBalance
+ref table FactRC
+ref table FactCashCall
+ref table DimCategory
+ref table DimPartner
+ref table DimAccount
+ref table 'Forecast Snapshot'
+ref table Policy
+ref table DimWeek
+ref table dim_dictionary
+ref table _measures
+
+ref cultureInfo en-MY

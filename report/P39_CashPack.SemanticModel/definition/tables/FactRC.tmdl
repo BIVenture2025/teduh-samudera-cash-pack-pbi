@@ -1,0 +1,37 @@
+/// One row per week: amount drawn on the revolving credit (RC) facility.
+table FactRC
+	lineageTag: 529c1fb3-afaf-5f33-a513-f590a98cdf49
+
+	column week_end
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: ffbd6945-fd41-5fda-9588-6e46e6e14f74
+		summarizeBy: none
+		sourceColumn: week_end
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column drawn_rm
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 4dfcb74b-05e2-5909-8c45-138dd4befcfc
+		summarizeBy: none
+		sourceColumn: drawn_rm
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactRC = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data\FactRC.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"week_end", type date}, {"drawn_rm", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

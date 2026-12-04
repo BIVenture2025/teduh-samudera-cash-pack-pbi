@@ -1,0 +1,66 @@
+/// One row per week and category: actual cash flow, RM (USD receipts converted at the week's rate).
+table FactCashFlow
+	lineageTag: 22f5ee91-50c2-50b0-96fb-b20c6c9e673c
+
+	column week_end
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 2987630e-f491-552c-b256-671da2a73e3b
+		summarizeBy: none
+		sourceColumn: week_end
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_key
+		dataType: string
+		isHidden
+		lineageTag: 9e1f4981-61c8-5c0d-b38a-aaab95b3d5a1
+		summarizeBy: none
+		sourceColumn: category_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_rm
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 73d8834c-8894-554a-b14c-0633de8621c3
+		summarizeBy: none
+		sourceColumn: amount_rm
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_usd
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 95154043-eefb-5850-bd9a-7474108ab103
+		summarizeBy: none
+		sourceColumn: amount_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column usd_myr
+		dataType: double
+		isHidden
+		formatString: 0.0000
+		lineageTag: 9a6eed39-9684-50f1-9b95-9daa3c1c4217
+		summarizeBy: none
+		sourceColumn: usd_myr
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactCashFlow = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data\FactCashFlow.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"week_end", type date}, {"category_key", type text}, {"amount_rm", type number}, {"amount_usd", type number}, {"usd_myr", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

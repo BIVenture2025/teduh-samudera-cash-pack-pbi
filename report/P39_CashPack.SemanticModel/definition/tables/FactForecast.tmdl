@@ -1,0 +1,85 @@
+/// One row per forecast snapshot, target week and category (zero rows kept): the treasury's weekly 13-week forecast, with the actual of the target week and category beside it (0 when none).
+table FactForecast
+	lineageTag: 0732c76f-9d21-5d97-b02e-f6ff691d748e
+
+	column snapshot_week
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 1ee675df-5d4d-5f3b-850a-c1399163286c
+		summarizeBy: none
+		sourceColumn: snapshot_week
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_week
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 03c6b500-cea8-5655-bbfe-eeab9a61e27d
+		summarizeBy: none
+		sourceColumn: target_week
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Weeks ahead: 1 to 13.
+	column horizon
+		dataType: int64
+		formatString: 0
+		lineageTag: ff1e564f-6975-5509-82fb-424114b2fef1
+		summarizeBy: none
+		sourceColumn: horizon
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_key
+		dataType: string
+		isHidden
+		lineageTag: 3c7e0791-32b4-5118-8df2-9fd06c280ddf
+		summarizeBy: none
+		sourceColumn: category_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_rm
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 1844f1da-cd53-50bf-a32e-69dc790fdbee
+		summarizeBy: none
+		sourceColumn: amount_rm
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_rm
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 01c01528-ddc6-5d99-8f2b-6287adf36f40
+		summarizeBy: none
+		sourceColumn: actual_rm
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactForecast = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data\FactForecast.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"snapshot_week", type date}, {"target_week", type date}, {"horizon", Int64.Type}, {"category_key", type text}, {"amount_rm", type number}}, "en-US"),
+				    ActSrc = Csv.Document(File.Contents(DataFolder & "\data\FactCashFlow.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    ActProm = Table.PromoteHeaders(ActSrc, [PromoteAllScalars=true]),
+				    ActTyped = Table.TransformColumnTypes(Table.SelectColumns(ActProm, {"week_end", "category_key", "amount_rm"}), {{"week_end", type date}, {"category_key", type text}, {"amount_rm", type number}}, "en-US"),
+				    Joined = Table.NestedJoin(Typed, {"target_week", "category_key"}, ActTyped, {"week_end", "category_key"}, "a", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "a", {"amount_rm"}, {"actual_rm"}),
+				    Filled = Table.ReplaceValue(Expanded, null, 0, Replacer.ReplaceValue, {"actual_rm"}),
+				    Result = Table.TransformColumnTypes(Filled, {{"actual_rm", type number}}, "en-US")
+				in
+				    Result
+
+	annotation PBI_ResultType = Table

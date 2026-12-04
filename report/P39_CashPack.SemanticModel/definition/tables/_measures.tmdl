@@ -1,0 +1,708 @@
+/// Home table for every measure.
+table _measures
+	lineageTag: 001465fa-4517-5865-97eb-58a66edb2dfb
+
+	/// Minimum cash the treasury keeps, set by policy.
+	measure 'Min Cash Buffer' = CALCULATE ( MAX ( Policy[value_number] ), Policy[parameter] = "MinCashBuffer" )
+		formatString: "RM "#,0
+		displayFolder: Policy
+		lineageTag: 611f8426-3327-5faf-9347-965f58395fde
+
+	/// Size of the committed revolving credit (RC) facility.
+	measure 'RC Committed' = CALCULATE ( MAX ( Policy[value_number] ), Policy[parameter] = "RCCommitted" )
+		formatString: "RM "#,0
+		displayFolder: Policy
+		lineageTag: a94fce4f-d93f-5f3d-8715-d3d1d3a87086
+
+	/// Cash at the end of the opening week, the start of the roll-forward.
+	measure 'Opening Cash' = CALCULATE ( MAX ( Policy[value_number] ), Policy[parameter] = "OpeningCash" )
+		formatString: "RM "#,0
+		displayFolder: Policy
+		lineageTag: 5883e222-bb9c-5ab1-a2fd-541c4b963f15
+
+	/// The latest week with actual cash flows: the as-of week of the pack.
+	measure 'As-Of Week' = CALCULATE ( MAX ( Policy[value_date] ), Policy[parameter] = "AsOfWeek" )
+		formatString: d mmm yyyy
+		displayFolder: Policy
+		lineageTag: 351d6dc6-da86-58a4-a23f-801e11e8f48b
+
+	/// Cash received, RM.
+	measure 'Receipts' = CALCULATE ( SUM ( FactCashFlow[amount_rm] ), DimCategory[direction] = "Receipt" )
+		formatString: "RM "#,0
+		displayFolder: Cash
+		lineageTag: d1c8e1a7-3e6e-5d59-be67-7bcdb7469572
+
+	/// Cash paid out, RM.
+	measure 'Payments' = CALCULATE ( SUM ( FactCashFlow[amount_rm] ), DimCategory[direction] = "Payment" )
+		formatString: "RM "#,0
+		displayFolder: Cash
+		lineageTag: 36faf8d1-ff3c-58a0-a95e-b4b8442e3d1d
+
+	/// Receipts less payments.
+	measure 'Net Flow' = [Receipts] - [Payments]
+		formatString: "RM "#,0;"−RM "#,0;"RM "0
+		displayFolder: Cash
+		lineageTag: 892ad957-6435-5993-abb7-ba3d341eb9fd
+
+	/// Opening cash plus every receipt less every payment up to the end of the week.
+	measure 'Closing Cash' =
+			VAR _w = MAX ( DimWeek[week_end] )
+			RETURN
+			    IF (
+			        _w <= [As-Of Week],
+			        [Opening Cash] + CALCULATE ( [Net Flow], REMOVEFILTERS ( DimWeek ), REMOVEFILTERS ( DimCategory ), DimWeek[week_end] <= _w )
+			    )
+		formatString: "RM "#,0
+		displayFolder: Cash
+		lineageTag: d4c4b770-0363-5926-9a91-5a45363f1fbb
+
+	/// Closing balance across the bank accounts at the end of the week.
+	measure 'Bank Balance' = SUM ( FactBankBalance[balance_rm] )
+		formatString: "RM "#,0
+		displayFolder: Cash
+		lineageTag: 68435332-d884-53ca-8ee2-3d40174d8471
+
+	/// Closing cash from the roll-forward less the bank balances; 0 in every week when the books close.
+	measure '_Close Gap' = [Closing Cash] - CALCULATE ( [Bank Balance], REMOVEFILTERS ( DimAccount ) )
+		formatString: "RM "#,0;"−RM "#,0;"RM "0
+		isHidden
+		displayFolder: Checks
+		lineageTag: 1d315871-dde7-5e04-a175-c2a8bdc8f554
+
+	/// Cash at the end of the as-of week: opening cash plus every receipt less every payment.
+	measure 'Cash Today' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    [Opening Cash] + CALCULATE ( [Net Flow], REMOVEFILTERS ( DimWeek ), REMOVEFILTERS ( DimCategory ), DimWeek[week_end] <= _a )
+		formatString: "RM "#,0
+		displayFolder: Liquidity
+		lineageTag: e6835975-86b5-5977-af16-f16ea99f1f68
+
+	/// Amount drawn on the RC facility at the end of the as-of week.
+	measure 'Drawn RC' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    CALCULATE ( SUM ( FactRC[drawn_rm] ), REMOVEFILTERS ( DimWeek ), DimWeek[week_end] = _a )
+		formatString: "RM "#,0
+		displayFolder: Liquidity
+		lineageTag: 1d494f61-ff5f-5258-9340-62722df2c786
+
+	/// Committed RC facility not yet drawn.
+	measure 'Undrawn RC' = [RC Committed] - [Drawn RC]
+		formatString: "RM "#,0
+		displayFolder: Liquidity
+		lineageTag: 03a74860-d206-5850-be4e-9f527b3f2951
+
+	/// Today's headroom: cash today plus the undrawn RC facility, less the minimum cash buffer.
+	measure 'Headroom' = [Cash Today] + [Undrawn RC] - [Min Cash Buffer]
+		formatString: "RM "#,0
+		displayFolder: Liquidity
+		lineageTag: bc5ad9c2-8f88-5716-afac-337562479a57
+
+	/// The Friday chosen in Forecast taken; the as-of week when none is chosen.
+	measure 'Selected Snapshot' =
+			VAR _s = SELECTEDVALUE ( 'Forecast Snapshot'[snapshot_week] )
+			RETURN
+			    IF ( ISBLANK ( _s ), [As-Of Week], _s )
+		formatString: d mmm yyyy
+		displayFolder: Forecast
+		lineageTag: 08fb34c5-66aa-5153-916a-6acc0f60de0f
+
+	/// Forecast receipts less forecast payments in the current filter, any snapshot.
+	measure '_Fc Net Raw' =
+			CALCULATE ( SUM ( FactForecast[amount_rm] ), DimCategory[direction] = "Receipt" )
+			    - CALCULATE ( SUM ( FactForecast[amount_rm] ), DimCategory[direction] = "Payment" )
+		formatString: "RM "#,0;"−RM "#,0;"RM "0
+		isHidden
+		displayFolder: Helpers
+		lineageTag: a1766db8-4e5f-5cb0-b873-c42f23d0370b
+
+	/// Actual closing cash at the selected snapshot's own week: where its forecast path starts.
+	measure '_Closing At Snapshot' =
+			VAR _s = [Selected Snapshot]
+			RETURN
+			    [Opening Cash] + CALCULATE ( [Net Flow], REMOVEFILTERS ( DimWeek ), REMOVEFILTERS ( DimCategory ), DimWeek[week_end] <= _s )
+		formatString: "RM "#,0
+		isHidden
+		displayFolder: Helpers
+		lineageTag: 4ef2c3da-205d-5e90-bf5d-ce7073808216
+
+	/// Forecast closing cash at the end of a target week: actual closing at the snapshot's own week plus the forecast net flow up to that week.
+	measure 'Forecast Closing' =
+			VAR _s = [Selected Snapshot]
+			VAR _w = MAX ( DimWeek[week_end] )
+			VAR _start = [_Closing At Snapshot]
+			VAR _fc =
+			    CALCULATE (
+			        [_Fc Net Raw],
+			        REMOVEFILTERS ( 'Forecast Snapshot' ), REMOVEFILTERS ( DimWeek ), REMOVEFILTERS ( DimCategory ),
+			        FactForecast[snapshot_week] = _s,
+			        FactForecast[target_week] <= _w
+			    )
+			RETURN
+			    IF ( _w > _s && _w <= _s + 91, _start + _fc )
+		formatString: "RM "#,0
+		displayFolder: Forecast
+		lineageTag: 0331e43f-140c-52e4-948b-0179bfafbacb
+
+	/// The lowest forecast closing cash in the 13 weeks of the chosen forecast.
+	measure 'Lowest Forecast Cash' =
+			VAR _s = [Selected Snapshot]
+			VAR _t = FILTER ( ALL ( DimWeek[week_end] ), DimWeek[week_end] > _s && DimWeek[week_end] <= _s + 91 )
+			RETURN
+			    MINX ( _t, [Forecast Closing] )
+		formatString: "RM "#,0
+		displayFolder: Forecast
+		lineageTag: ff95debc-1926-5e90-8d1d-e40d5b858260
+
+	/// The week ending of the lowest forecast closing cash; the earliest if two tie.
+	measure 'Lowest Forecast Week' =
+			VAR _s = [Selected Snapshot]
+			VAR _t = FILTER ( ALL ( DimWeek[week_end] ), DimWeek[week_end] > _s && DimWeek[week_end] <= _s + 91 )
+			VAR _m = MINX ( _t, [Forecast Closing] )
+			RETURN
+			    MINX ( FILTER ( _t, [Forecast Closing] = _m ), DimWeek[week_end] )
+		formatString: d mmm yyyy
+		displayFolder: Forecast
+		lineageTag: a12c1fda-ace3-5c51-90df-1137f5616954
+
+	/// Number of weeks in the chosen forecast.
+	measure 'Forecast Weeks' =
+			VAR _s = [Selected Snapshot]
+			VAR _t = FILTER ( ALL ( DimWeek[week_end] ), DimWeek[week_end] > _s && DimWeek[week_end] <= _s + 91 )
+			RETURN
+			    COUNTROWS ( FILTER ( _t, NOT ISBLANK ( [Forecast Closing] ) ) )
+		formatString: 0
+		displayFolder: Forecast
+		lineageTag: f18be3ea-a7f2-5a7b-8035-80139ac44aeb
+
+	/// Weeks of the chosen forecast whose closing cash is below the minimum cash buffer.
+	measure 'Weeks Below Buffer' =
+			VAR _s = [Selected Snapshot]
+			VAR _t = FILTER ( ALL ( DimWeek[week_end] ), DimWeek[week_end] > _s && DimWeek[week_end] <= _s + 91 )
+			VAR _b = [Min Cash Buffer]
+			RETURN
+			    COUNTROWS ( FILTER ( _t, [Forecast Closing] < _b ) ) + 0
+		formatString: 0
+		displayFolder: Forecast
+		lineageTag: 31c0eb77-43a5-55b9-9ca7-3165c5afab18
+
+	/// RC draw that keeps the lowest forecast week at the minimum cash buffer; 0 when no week falls below it.
+	measure 'RC Draw Needed' =
+			VAR _d = [Min Cash Buffer] - [Lowest Forecast Cash]
+			RETURN
+			    IF ( _d > 0, _d, 0 )
+		formatString: "RM "#,0
+		displayFolder: Forecast
+		lineageTag: d1e42f24-8d0b-57db-a6a6-f640c64777de
+
+	/// Headroom in the lowest forecast week: lowest forecast cash plus the undrawn RC facility, less the buffer.
+	measure 'Headroom at Lowest Week' = [Lowest Forecast Cash] + [Undrawn RC] - [Min Cash Buffer]
+		formatString: "RM "#,0
+		displayFolder: Forecast
+		lineageTag: c3ef72a9-fefe-5423-b604-dfa4e68e8b5f
+
+	/// The minimum cash buffer, shown only in the weeks of the chosen forecast (a line on the chart).
+	measure 'Buffer Line' = IF ( NOT ISBLANK ( [Forecast Closing] ), [Min Cash Buffer] )
+		formatString: "RM "#,0
+		isHidden
+		displayFolder: Forecast
+		lineageTag: 01938f9c-42cb-5439-8c52-84c9b5d1447b
+
+	/// Receipts in the chosen forecast.
+	measure 'Forecast Receipts' =
+			VAR _s = [Selected Snapshot]
+			RETURN
+			    CALCULATE ( SUM ( FactForecast[amount_rm] ), REMOVEFILTERS ( 'Forecast Snapshot' ), FactForecast[snapshot_week] = _s, DimCategory[direction] = "Receipt" )
+		formatString: "RM "#,0
+		displayFolder: Forecast
+		lineageTag: 34561c54-f59b-52ec-bd61-cf5f21e16c17
+
+	/// Payments in the chosen forecast.
+	measure 'Forecast Payments' =
+			VAR _s = [Selected Snapshot]
+			RETURN
+			    CALCULATE ( SUM ( FactForecast[amount_rm] ), REMOVEFILTERS ( 'Forecast Snapshot' ), FactForecast[snapshot_week] = _s, DimCategory[direction] = "Payment" )
+		formatString: "RM "#,0
+		displayFolder: Forecast
+		lineageTag: 4b4b55ea-f453-5ae1-a2ea-d3ebe13415ac
+
+	measure 'Forecast Amount m' =
+			VAR _s = [Selected Snapshot]
+			RETURN
+			    DIVIDE ( CALCULATE ( SUM ( FactForecast[amount_rm] ), REMOVEFILTERS ( 'Forecast Snapshot' ), FactForecast[snapshot_week] = _s ), 1e6 )
+		formatString: #,0
+		displayFolder: Table
+		lineageTag: 74b560d7-c714-58d5-b67b-925a1fa42fab
+
+	/// Forecast net flow over the target weeks shared with the forecast taken a week earlier, less that forecast's; negative means less cash.
+	measure 'Forecast Change Since Last Week' =
+			VAR _s = [Selected Snapshot]
+			VAR _p = _s - 7
+			VAR _now =
+			    CALCULATE ( [_Fc Net Raw], REMOVEFILTERS ( 'Forecast Snapshot' ), FactForecast[snapshot_week] = _s, FactForecast[target_week] > _s && FactForecast[target_week] <= _p + 91 )
+			VAR _was =
+			    CALCULATE ( [_Fc Net Raw], REMOVEFILTERS ( 'Forecast Snapshot' ), FactForecast[snapshot_week] = _p, FactForecast[target_week] > _s && FactForecast[target_week] <= _p + 91 )
+			RETURN
+			    _now - _was
+		formatString: "RM "#,0;"−RM "#,0;"RM "0
+		displayFolder: Forecast
+		lineageTag: abdb3112-debb-5eff-9680-55b44eedc970
+
+	/// Size of the change, for ranking.
+	measure '_Change Abs' = ABS ( [Forecast Change Since Last Week] )
+		formatString: "RM "#,0
+		isHidden
+		displayFolder: Helpers
+		lineageTag: fa5505f5-cbfc-596e-8b88-f745bccfe605
+
+	/// Forecast error: the absolute miss of every forecast row whose week has passed, as a share of the actual. A week forecast but not paid counts.
+	measure 'Forecast WAPE' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    DIVIDE (
+			        CALCULATE ( SUMX ( FactForecast, ABS ( FactForecast[amount_rm] - FactForecast[actual_rm] ) ), FactForecast[target_week] <= _a ),
+			        CALCULATE ( SUM ( FactForecast[actual_rm] ), FactForecast[target_week] <= _a )
+			    )
+		formatString: 0.0%
+		displayFolder: Accuracy
+		lineageTag: 9060394c-8a29-5133-95f1-31a7518c8115
+
+	/// Signed miss as a share of the actual: positive means the forecast was too high. Bias cannot see timing.
+	measure 'Forecast Bias' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    DIVIDE (
+			        CALCULATE ( SUMX ( FactForecast, FactForecast[amount_rm] - FactForecast[actual_rm] ), FactForecast[target_week] <= _a ),
+			        CALCULATE ( SUM ( FactForecast[actual_rm] ), FactForecast[target_week] <= _a )
+			    )
+		formatString: +0.0%;−0.0%;0.0%
+		displayFolder: Accuracy
+		lineageTag: 61cd1032-56e8-58aa-8993-360c65ce203a
+
+	/// Forecast error over every category except capex payments.
+	measure 'Forecast WAPE All But Capex' = CALCULATE ( [Forecast WAPE], DimCategory[category_key] <> "CX" )
+		formatString: 0.0%
+		displayFolder: Accuracy
+		lineageTag: 37676e0e-e2ab-5662-903b-6a5b6b709580
+
+	/// Capex payments forecast one week ahead, for weeks that have passed.
+	measure 'Capex Forecast One Week Ahead' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    CALCULATE ( SUM ( FactForecast[amount_rm] ), FactForecast[horizon] = 1, FactForecast[target_week] <= _a, DimCategory[category_key] = "CX" )
+		formatString: "RM "#,0
+		displayFolder: Accuracy
+		lineageTag: 70690e02-bb40-5930-ba5f-b3fc2b2b7c5c
+
+	/// Capex actually paid in the same weeks.
+	measure 'Capex Actual Same Weeks' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    CALCULATE ( SUM ( FactForecast[actual_rm] ), FactForecast[horizon] = 1, FactForecast[target_week] <= _a, DimCategory[category_key] = "CX" )
+		formatString: "RM "#,0
+		displayFolder: Accuracy
+		lineageTag: 227cb9d4-d98b-50ac-b364-10a08670d1b4
+
+	/// Forecast error one week ahead.
+	measure '_WAPE One Week' = CALCULATE ( [Forecast WAPE], FactForecast[horizon] = 1 )
+		formatString: 0.0%
+		isHidden
+		displayFolder: Helpers
+		lineageTag: eac79bb8-f809-556e-b6ff-0a49e885a333
+
+	/// Cash calls not paid and past their due date at the as-of week.
+	measure 'Overdue Cash Calls' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    COALESCE ( CALCULATE ( SUM ( FactCashCall[amount_rm] ), FILTER ( FactCashCall, ISBLANK ( FactCashCall[paid_date] ) && FactCashCall[Due] <= _a ) ), 0 )
+		formatString: "RM "#,0
+		displayFolder: Partners
+		lineageTag: 0a0d7df8-f244-593a-8e56-212bfdd0447b
+
+	/// Number of open cash calls past their due date.
+	measure 'Overdue Calls' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    COUNTROWS ( FILTER ( FactCashCall, ISBLANK ( FactCashCall[paid_date] ) && FactCashCall[Due] <= _a ) ) + 0
+		formatString: 0
+		displayFolder: Partners
+		lineageTag: bdc127a1-9daa-5160-9423-3e56c40ea9b1
+
+	/// Days past due of the oldest open cash call, at the as-of week.
+	measure 'Days Overdue' =
+			VAR _a = [As-Of Week]
+			RETURN
+			    MAXX ( FILTER ( FactCashCall, ISBLANK ( FactCashCall[paid_date] ) && FactCashCall[Due] <= _a ), INT ( _a - FactCashCall[Due] ) )
+		formatString: 0
+		displayFolder: Partners
+		lineageTag: 6ea065b5-caca-55c8-b73e-c330ec031e11
+
+	/// Cash calls paid more than a week after their due date.
+	measure 'Late Paid Calls' =
+			VAR _a = [As-Of Week]
+			VAR _week = 7
+			RETURN
+			    COUNTROWS (
+			        FILTER ( FactCashCall, NOT ISBLANK ( FactCashCall[paid_date] ) && FactCashCall[paid_date] <= _a && FactCashCall[paid_date] - FactCashCall[Due] > _week )
+			    ) + 0
+		formatString: 0
+		displayFolder: Partners
+		lineageTag: cb2610e2-2f9f-5ed6-b59d-72a858b2f50f
+
+	/// Days a cash call was paid after its due date, or is overdue; shown only for calls more than a week late or still open.
+	measure 'Days Late' =
+			VAR _a = [As-Of Week]
+			VAR _week = 7
+			VAR _due = MAX ( FactCashCall[Due] )
+			VAR _paid = MAX ( FactCashCall[paid_date] )
+			VAR _d = IF ( ISBLANK ( _paid ), IF ( _due <= _a, INT ( _a - _due ) ), INT ( _paid - _due ) )
+			RETURN
+			    IF ( HASONEVALUE ( FactCashCall[Call] ) && ( ( ISBLANK ( _paid ) && _due <= _a ) || _d > _week ), _d )
+		formatString: 0
+		displayFolder: Partners
+		lineageTag: 4630f425-1620-51ff-babd-3ae29865ec3e
+
+	measure 'Late Call Amount' = IF ( NOT ISBLANK ( [Days Late] ), SUM ( FactCashCall[amount_rm] ) )
+		formatString: "RM "#,0
+		isHidden
+		displayFolder: Partners
+		lineageTag: b83093a2-3a43-5db8-ae56-46a8e0fb9dd5
+
+	measure 'Paid On' =
+			IF (
+			    NOT ISBLANK ( [Days Late] ),
+			    VAR _p = MAX ( FactCashCall[paid_date] )
+			    RETURN
+			        IF ( ISBLANK ( _p ), "open", FORMAT ( _p, "yyyy-mm-dd" ) )
+			)
+		isHidden
+		displayFolder: Partners
+		lineageTag: db3251f0-08c3-50e8-9fc8-184afc4be567
+
+	/// The partner with the most overdue, then the most late-paid calls.
+	measure '_Watch Partner Key' =
+			VAR _t = ADDCOLUMNS ( ALL ( DimPartner[partner_key] ), "@o", [Overdue Cash Calls], "@l", [Late Paid Calls] )
+			RETURN
+			    MAXX ( TOPN ( 1, _t, [@o], DESC, [@l], DESC, DimPartner[partner_key], ASC ), DimPartner[partner_key] )
+		isHidden
+		displayFolder: Helpers
+		lineageTag: 2f324dfb-0376-5b43-a418-d25a4a563e8e
+
+	measure 'Watch Partner' =
+			VAR _k = [_Watch Partner Key]
+			RETURN
+			    LOOKUPVALUE ( DimPartner[partner], DimPartner[partner_key], _k )
+		isHidden
+		displayFolder: Partners
+		lineageTag: d67d0aa8-e911-5db2-aca1-a358d2c5a64d
+
+	/// Cash calls billed to the partner to watch, by month, over the 14 months to the as-of week.
+	measure 'Watch Partner Billed' =
+			VAR _a = [As-Of Week]
+			VAR _k = [_Watch Partner Key]
+			VAR _from = EOMONTH ( _a, -14 ) + 1
+			RETURN
+			    CALCULATE ( SUM ( FactCashCall[amount_rm] ), FactCashCall[partner_key] = _k, FactCashCall[Billed] >= _from )
+		formatString: "RM "#,0
+		displayFolder: Partners
+		lineageTag: a7763cac-187a-5886-a336-48d5c1af9eca
+
+	measure 'Colour Forecast Closing' = IF ( [Forecast Closing] < [Min Cash Buffer], "#C0492F", "#2563B0" )
+		isHidden
+		displayFolder: Colour
+		lineageTag: 4f63564b-8bcc-52da-8643-487636431859
+
+	measure 'Colour Change' = IF ( [Forecast Change Since Last Week] < 0, "#C0492F", "#1A9AA6" )
+		isHidden
+		displayFolder: Colour
+		lineageTag: 8ed5d966-7992-5da4-96b6-1a9598c8d35c
+
+	measure 'Colour Bias' = IF ( [Forecast Bias] < 0, "#C0492F", "#1A9AA6" )
+		isHidden
+		displayFolder: Colour
+		lineageTag: 4020966c-cb7e-59e0-a8d6-e4f1decf47f4
+
+	measure 'Colour Lowest' = IF ( [Lowest Forecast Cash] < [Min Cash Buffer], "#C0492F", "#2E7D52" )
+		isHidden
+		displayFolder: Colour
+		lineageTag: f1a88d85-dfa2-5036-8d43-44b5ddd3917b
+
+	measure 'Colour RC Draw' = IF ( [RC Draw Needed] > 0, "#C0492F", "#2E7D52" )
+		isHidden
+		displayFolder: Colour
+		lineageTag: 01bdde49-653b-5394-a465-92cec586bc1e
+
+	measure 'Overview Title' =
+			VAR _s = [Selected Snapshot]
+			VAR _t = FILTER ( ALL ( DimWeek[week_end] ), DimWeek[week_end] > _s && DimWeek[week_end] <= _s + 91 )
+			VAR _n = [Weeks Below Buffer]
+			VAR _h = COUNTROWS ( FILTER ( _t, NOT ISBLANK ( [Forecast Closing] ) ) )
+			VAR _low = [Lowest Forecast Cash]
+			VAR _wk = Local.Day ( [Lowest Forecast Week] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _low ), "No forecast for the Friday chosen",
+			        _n = 0, "Cash stays above the buffer in all " & FORMAT ( _h, "0" ) & " weeks; the lowest is " & Local.RMm ( _low, 1 ) & ", the week ending " & _wk & ".",
+			        _n = 1, "Cash stays above the buffer in " & FORMAT ( _h - 1, "0" ) & " of " & FORMAT ( _h, "0" ) & " weeks; a " & Local.RMm ( [RC Draw Needed], 1 ) & " RC draw covers the week ending " & _wk & ".",
+			        "Cash falls below the buffer in " & FORMAT ( _n, "0" ) & " of " & FORMAT ( _h, "0" ) & " weeks; a " & Local.RMm ( [RC Draw Needed], 1 ) & " RC draw covers the lowest, the week ending " & _wk & "."
+			    )
+		displayFolder: Text
+		lineageTag: 5c36c9b0-0aa3-5e3c-ae5f-5f8f9987dd46
+
+	measure 'Overview Subtitle' =
+			VAR _c = TOPN ( 1, ADDCOLUMNS ( VALUES ( DimCategory[category] ), "@v", [Forecast Change Since Last Week] ), ABS ( [@v] ), DESC, DimCategory[category], ASC )
+			VAR _cat = MAXX ( _c, DimCategory[category] )
+			VAR _v = MAXX ( _c, [@v] )
+			RETURN
+			    "Forecast taken " & Local.Day ( [Selected Snapshot] ) & "."
+			        & IF ( ISBLANK ( _v ), "", " Largest change since last week's forecast: " & _cat & ", " & Local.RMm ( _v, 1 ) & "." )
+		displayFolder: Text
+		lineageTag: b05a8dc8-dd25-53f9-a959-0ec8ff3d85bb
+
+	measure 'Forecast Title' =
+			VAR _c = TOPN ( 1, ADDCOLUMNS ( VALUES ( DimCategory[category] ), "@v", [Forecast Change Since Last Week] ), ABS ( [@v] ), DESC, DimCategory[category], ASC )
+			VAR _cat = MAXX ( _c, DimCategory[category] )
+			VAR _v = MAXX ( _c, [@v] )
+			VAR _wk = TOPN ( 1, ADDCOLUMNS ( ALL ( DimWeek[week_end] ), "@w", CALCULATE ( [Forecast Change Since Last Week], DimCategory[category] = _cat ) ), ABS ( [@w] ), DESC, DimWeek[week_end], ASC )
+			VAR _wkd = MAXX ( _wk, DimWeek[week_end] )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ) || _v = 0, "No change against last week's forecast",
+			        _cat & ": " & Local.RMm ( ABS ( _v ), 1 ) & IF ( _v < 0, " less", " more" ) & " cash than last week's forecast, most of it in the week ending " & Local.Day ( _wkd ) & "."
+			    )
+		displayFolder: Text
+		lineageTag: 526053a3-4080-5bc5-acfc-49634640b4b1
+
+	measure 'Forecast Subtitle' = "Weekly receipts and payments in the forecast taken " & Local.Day ( [Selected Snapshot] ) & ". Pick another Friday in Forecast taken."
+		displayFolder: Text
+		lineageTag: dd2636fa-758f-5375-b943-fc9b6902d3de
+
+	measure 'Accuracy Title' =
+			VAR _t = TOPN ( 1, ADDCOLUMNS ( VALUES ( DimCategory[category] ), "@e", [Forecast WAPE] ), [@e], DESC, DimCategory[category], ASC )
+			VAR _cat = MAXX ( _t, DimCategory[category] )
+			VAR _e1 = CALCULATE ( [_WAPE One Week], DimCategory[category] = _cat )
+			VAR _b = CALCULATE ( [Forecast Bias], DimCategory[category] = _cat )
+			RETURN
+			    IF (
+			        ISBLANK ( _cat ), "No forecast weeks have passed yet",
+			        "Largest forecast error: " & _cat & ", " & FORMAT ( _e1, "0%", "en-US" ) & " one week ahead, with a bias of " & Local.PctSigned ( _b )
+			            & IF ( ABS ( _b ) * 10 < _e1, ": right in total, wrong week.", "." )
+			    )
+		displayFolder: Text
+		lineageTag: 4fed863a-4a61-56a3-a091-55d73cb2480a
+
+	measure 'Accuracy Subtitle' = "WAPE: absolute miss as a share of the actual. Bias: the signed miss; positive means the forecast was too high. Weeks up to " & Local.Day ( [As-Of Week] ) & "."
+		displayFolder: Text
+		lineageTag: da56d2bb-10ea-53ae-aaf4-893dc9667bae
+
+	measure 'Partners Title' =
+			VAR _k = [_Watch Partner Key]
+			VAR _name = [Watch Partner]
+			VAR _o = CALCULATE ( [Overdue Cash Calls], DimPartner[partner_key] = _k )
+			VAR _d = CALCULATE ( [Days Overdue], DimPartner[partner_key] = _k )
+			VAR _l = CALCULATE ( [Late Paid Calls], DimPartner[partner_key] = _k )
+			VAR _all = CALCULATE ( [Late Paid Calls], REMOVEFILTERS ( DimPartner ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        _o > 0, _name & " owes " & Local.RMm ( _o, 1 ) & ", " & FORMAT ( _d, "0" ) & " days overdue"
+			            & IF ( _l > 0, "; it paid " & FORMAT ( _l, "0" ) & IF ( _l = 1, " earlier call", " earlier calls" ) & " more than a week late.", "." ),
+			        _all > 0, "No cash call is overdue; " & FORMAT ( _all, "0" ) & IF ( _all = 1, " call was", " calls were" ) & " paid more than a week late.",
+			        "Every cash call was paid on time"
+			    )
+		displayFolder: Text
+		lineageTag: 98bfe8ea-a126-5344-b004-6290a71604f6
+
+	measure 'Partners Subtitle' =
+			VAR _first = CALCULATE ( MIN ( FactCashCall[Billed] ), REMOVEFILTERS () )
+			RETURN
+			    FORMAT ( CALCULATE ( COUNTROWS ( FactCashCall ), REMOVEFILTERS () ), "0" ) & " cash calls billed since " & FORMAT ( _first, "mmm yyyy", "en-US" ) & ". Late means paid more than a week after the due date."
+		displayFolder: Text
+		lineageTag: a5cea889-30c5-5cad-b3ca-3afd43fe8948
+
+	measure 'Guide Title' = "How to read this pack"
+		displayFolder: Text
+		lineageTag: 6d382a36-e4d1-5323-b42e-57b1bc59ba39
+
+	measure 'Text Disclaimer' = "Synthetic data: Teduh Samudera Energy and its partners are fictional. Every figure is calculated from the model, RM. Data to the week ending " & Local.Day ( [As-Of Week] ) & "."
+		displayFolder: Text
+		lineageTag: 10fa838a-c236-5dd9-a501-5e94eaa2b039
+
+	measure 'Text Cash Ref' = "week ending " & Local.Day ( [As-Of Week] )
+		displayFolder: Text
+		lineageTag: a6143ad8-eab1-5cb8-b563-366dc0bbbf15
+
+	measure 'Text Undrawn Ref' =
+			VAR _d = [Drawn RC]
+			RETURN
+			    Local.RMm ( [RC Committed], 1 ) & " committed, " & IF ( _d > 0, Local.RMm ( _d, 1 ) & " drawn", "none drawn" )
+		displayFolder: Text
+		lineageTag: e5048854-ffa6-56b8-a215-e0b46a537a48
+
+	measure 'Text Headroom Ref' = "today: cash + undrawn RC " & UNICHAR ( 8722 ) & " buffer"
+		displayFolder: Text
+		lineageTag: ad9ac7bb-fbf8-5615-b5d4-9235eb6b9654
+
+	measure 'Text Lowest Ref' = Local.Day ( [Lowest Forecast Week] ) & "; headroom " & Local.RMm ( [Headroom at Lowest Week], 1 )
+		displayFolder: Text
+		lineageTag: 57ffa1b1-55c4-5b77-8c9b-3e67685a7929
+
+	measure 'Text Draw Ref' =
+			VAR _n = [Weeks Below Buffer]
+			RETURN
+			    IF ( _n = 0, "no week below the buffer", FORMAT ( _n, "0" ) & IF ( _n = 1, " week", " weeks" ) & " below the buffer" )
+		displayFolder: Text
+		lineageTag: bd8ba755-706e-5be2-a307-ca73f5d28553
+
+	measure 'Text Overdue Ref' =
+			VAR _n = [Overdue Calls]
+			RETURN
+			    IF ( _n = 0, "no open call past due", FORMAT ( _n, "0" ) & IF ( _n = 1, " open call", " open calls" ) & " past due" )
+		displayFolder: Text
+		lineageTag: 4cab46e1-2581-5ff7-a2a4-e6c7bec30648
+
+	measure 'Text Late Ref' = "since " & FORMAT ( CALCULATE ( MIN ( FactCashCall[Billed] ), REMOVEFILTERS () ), "mmmm yyyy", "en-US" )
+		displayFolder: Text
+		lineageTag: 45d04b61-93f6-5cc4-9bc3-43f968c99c8a
+
+	measure 'Text Closing Title' = "Forecast closing cash by week (RM m)"
+		displayFolder: Text
+		lineageTag: 95b91d09-84d2-5732-8597-641b23395489
+
+	measure 'Text Closing Subtitle' = "Columns: closing cash. Line: the " & Local.RMm ( [Min Cash Buffer], 1 ) & " minimum buffer. Red: below the buffer."
+		displayFolder: Text
+		lineageTag: 79cc054e-6ff7-542b-ba8e-eb3cf1493278
+
+	measure 'Text Moved Title' = "What moved since last week's forecast"
+		displayFolder: Text
+		lineageTag: dafab800-68c6-5819-8f47-84d469f3a9c9
+
+	measure 'Text Moved Subtitle' = "Six largest changes by category; negative means less cash."
+		displayFolder: Text
+		lineageTag: 76b45655-cdd0-54ba-85c9-e69a1221cd94
+
+	measure 'Text Flows Title' = "Receipts and payments by week (RM m)"
+		displayFolder: Text
+		lineageTag: 51d717d6-9d6c-54ab-96ac-6adcecbe5163
+
+	measure 'Text Matrix Title' = "By category (RM m)"
+		displayFolder: Text
+		lineageTag: 760514d3-649b-54fc-ab38-210a70053a67
+
+	measure 'Text Matrix Subtitle' = "Forecast taken " & Local.Day ( [Selected Snapshot] ) & ". A zero is a week with nothing forecast."
+		displayFolder: Text
+		lineageTag: af4a081b-51c1-5dfb-9461-85d9a7e21129
+
+	measure 'Text WAPE Horizon Title' = "Forecast error by weeks ahead (WAPE)"
+		displayFolder: Text
+		lineageTag: 155b3d62-ea26-530b-8266-1476d444e54a
+
+	measure 'Text WAPE Horizon Subtitle' = "All categories " & FORMAT ( [Forecast WAPE], "0%", "en-US" ) & "; all but capex " & FORMAT ( [Forecast WAPE All But Capex], "0%", "en-US" ) & "."
+		displayFolder: Text
+		lineageTag: 5b81ae5d-35a1-554f-b4e9-2947e49a6dcf
+
+	measure 'Text WAPE Cat Title' = "Forecast error by category (WAPE)"
+		displayFolder: Text
+		lineageTag: c330c9db-e8cb-559a-b985-5bab9199bdfe
+
+	measure 'Text Bias Title' = "Bias by category (+ forecast too high)"
+		displayFolder: Text
+		lineageTag: 0c7eb8df-99be-55f0-ba6f-63f006569a0f
+
+	measure 'Text Capex Title' = "Capex one week ahead, by week of the month (RM m)"
+		displayFolder: Text
+		lineageTag: c09c6e9c-5618-5ed6-944a-588361389a52
+
+	measure 'Text Capex Subtitle' = "Forecast and actual capex in the same weeks; the forecast sits a week before where the cash goes out."
+		displayFolder: Text
+		lineageTag: 255f4b0e-0636-5f92-ab82-960018417eb3
+
+	measure 'Text Calls Title' = "Cash calls paid late or open"
+		displayFolder: Text
+		lineageTag: 9458aaa0-bb92-5d46-b78b-e2ae4ea64d58
+
+	measure 'Text Watch Title' = [Watch Partner] & ": cash calls billed by month (RM m)"
+		displayFolder: Text
+		lineageTag: 4ac07bdd-30f9-518b-bb65-33ddb0b1f80d
+
+	measure 'Text Dictionary Title' = "Data dictionary"
+		displayFolder: Text
+		lineageTag: 57b5241b-968a-5e8c-8844-c5650bdf0297
+
+	measure 'Text Dictionary Subtitle' = "Every number in the pack is calculated from these terms."
+		displayFolder: Text
+		lineageTag: 1e3aa9ff-9430-52a9-abdf-a45155402677
+
+	measure 'Alt Cards' = "Cash today " & Local.RMm ( [Cash Today], 1 ) & ", undrawn RC " & Local.RMm ( [Undrawn RC], 1 ) & ", headroom " & Local.RMm ( [Headroom], 1 ) & ", lowest forecast cash " & Local.RMm ( [Lowest Forecast Cash], 1 ) & ", RC draw needed " & Local.RMm ( [RC Draw Needed], 1 ) & "."
+		displayFolder: Alt text
+		lineageTag: 90f8fb45-c9ea-53e4-b898-e2148fafe5ea
+
+	measure 'Alt Closing' = "Column chart of forecast closing cash by week against the minimum buffer. " & [Overview Title]
+		displayFolder: Alt text
+		lineageTag: 7d997ed9-8c07-5145-b879-c5cfc9c1e7df
+
+	measure 'Alt Moved' = "Bar chart of the change since last week's forecast by category. " & [Overview Subtitle]
+		displayFolder: Alt text
+		lineageTag: 43017341-d897-5eea-9236-b6fbe139819f
+
+	measure 'Alt Flows' = "Column chart of forecast receipts and payments by week. " & [Forecast Title]
+		displayFolder: Alt text
+		lineageTag: 58afe398-236b-5c0e-8376-411b57dd12f9
+
+	measure 'Alt Matrix' = "Table of forecast amounts by category and week, RM millions."
+		displayFolder: Alt text
+		lineageTag: b04f3b5d-e4cd-5512-ae91-dc6e5fa426a4
+
+	measure 'Alt WAPE Horizon' = "Line chart of forecast error by weeks ahead. " & [Text WAPE Horizon Subtitle]
+		displayFolder: Alt text
+		lineageTag: c3f1067b-492f-55ba-8587-3352be0f4053
+
+	measure 'Alt WAPE Cat' = "Bar chart of forecast error by category. " & [Accuracy Title]
+		displayFolder: Alt text
+		lineageTag: 32984c6e-2cd0-52d8-a548-7a9335b46a46
+
+	measure 'Alt Bias' = "Bar chart of forecast bias by category."
+		displayFolder: Alt text
+		lineageTag: 86ceeae8-04e5-50ac-a6c2-2ee6005b2bc5
+
+	measure 'Alt Capex' = "Column chart of capex forecast one week ahead and capex paid, by week of the month."
+		displayFolder: Alt text
+		lineageTag: 4f14b5d0-81ed-5958-9ee5-873f4280502d
+
+	measure 'Alt Calls' = "Table of cash calls paid more than a week late or still open. " & [Partners Title]
+		displayFolder: Alt text
+		lineageTag: 665400e8-6242-552c-a509-8d99821c5c6f
+
+	measure 'Alt Partner Cards' = "Overdue cash calls " & Local.RMm ( [Overdue Cash Calls], 1 ) & "; calls paid more than a week late: " & FORMAT ( [Late Paid Calls], "0" ) & "."
+		displayFolder: Alt text
+		lineageTag: ab81f820-8909-5768-8a99-6f2dcefbd019
+
+	measure 'Alt Watch' = "Column chart of cash calls billed by month to " & [Watch Partner] & "."
+		displayFolder: Alt text
+		lineageTag: d1bd903e-c84e-5abc-90a4-acd375f0894d
+
+	measure 'Alt Dictionary' = "Table of every term in the pack and its meaning."
+		displayFolder: Alt text
+		lineageTag: 46e7a20c-8002-5fff-abc4-29d98b323307
+
+	column _Placeholder
+		dataType: string
+		isHidden
+		lineageTag: c8d9b4bb-f324-59d8-b55d-525963ae9bf1
+		summarizeBy: none
+		sourceColumn: _Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [_Placeholder = text], {}),
+				    Result = Source
+				in
+				    Result
+
+	annotation PBI_ResultType = Table

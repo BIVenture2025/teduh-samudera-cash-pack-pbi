@@ -1,0 +1,717 @@
+{
+ "generator": "02_Build/_gen/generate_data.py",
+ "seed": 39,
+ "as_of_week": "2026-11-20",
+ "opening_cash": 565250000.0,
+ "rows": {
+  "DimCategory.csv": 11,
+  "DimPartner.csv": 2,
+  "DimAccount.csv": 4,
+  "Policy.csv": 5,
+  "FactCashFlow.csv": 570,
+  "FactForecast.csv": 6721,
+  "FactCashCall.csv": 46,
+  "FactBankBalance.csv": 396,
+  "FactRC.csv": 99
+ },
+ "weeks_actual": 99,
+ "closing_asof": 755339000.0,
+ "every_week_closes": true,
+ "receipts_total": 11137856000.0,
+ "payments_total": 10947767000.0,
+ "weeks": [
+  {
+   "week_end": "2025-01-03",
+   "opening": 565250000.0,
+   "receipts": 23211000.0,
+   "payments": 273757000.0,
+   "closing": 314704000.0
+  },
+  {
+   "week_end": "2025-01-10",
+   "opening": 314704000.0,
+   "receipts": 206789000.0,
+   "payments": 36535000.0,
+   "closing": 484958000.0
+  },
+  {
+   "week_end": "2025-01-17",
+   "opening": 484958000.0,
+   "receipts": 180367000.0,
+   "payments": 95963000.0,
+   "closing": 569362000.0
+  },
+  {
+   "week_end": "2025-01-24",
+   "opening": 569362000.0,
+   "receipts": 21953000.0,
+   "payments": 34813000.0,
+   "closing": 556502000.0
+  },
+  {
+   "week_end": "2025-01-31",
+   "opening": 556502000.0,
+   "receipts": 23948000.0,
+   "payments": 313051000.0,
+   "closing": 267399000.0
+  },
+  {
+   "week_end": "2025-02-07",
+   "opening": 267399000.0,
+   "receipts": 199996000.0,
+   "payments": 34660000.0,
+   "closing": 432735000.0
+  },
+  {
+   "week_end": "2025-02-14",
+   "opening": 432735000.0,
+   "receipts": 22287000.0,
+   "payments": 34507000.0,
+   "closing": 420515000.0
+  },
+  {
+   "week_end": "2025-02-21",
+   "opening": 420515000.0,
+   "receipts": 284677000.0,
+   "payments": 97937000.0,
+   "closing": 607255000.0
+  },
+  {
+   "week_end": "2025-02-28",
+   "opening": 607255000.0,
+   "receipts": 22650000.0,
+   "payments": 289187000.0,
+   "closing": 340718000.0
+  },
+  {
+   "week_end": "2025-03-07",
+   "opening": 340718000.0,
+   "receipts": 230779000.0,
+   "payments": 33186000.0,
+   "closing": 538311000.0
+  },
+  {
+   "week_end": "2025-03-14",
+   "opening": 538311000.0,
+   "receipts": 24959000.0,
+   "payments": 33430000.0,
+   "closing": 529840000.0
+  },
+  {
+   "week_end": "2025-03-21",
+   "opening": 529840000.0,
+   "receipts": 176348000.0,
+   "payments": 88968000.0,
+   "closing": 617220000.0
+  },
+  {
+   "week_end": "2025-03-28",
+   "opening": 617220000.0,
+   "receipts": 25018000.0,
+   "payments": 35943000.0,
+   "closing": 606295000.0
+  },
+  {
+   "week_end": "2025-04-04",
+   "opening": 606295000.0,
+   "receipts": 215550000.0,
+   "payments": 308519000.0,
+   "closing": 513326000.0
+  },
+  {
+   "week_end": "2025-04-11",
+   "opening": 513326000.0,
+   "receipts": 26946000.0,
+   "payments": 34290000.0,
+   "closing": 505982000.0
+  },
+  {
+   "week_end": "2025-04-18",
+   "opening": 505982000.0,
+   "receipts": 80130000.0,
+   "payments": 97388000.0,
+   "closing": 488724000.0
+  },
+  {
+   "week_end": "2025-04-25",
+   "opening": 488724000.0,
+   "receipts": 216010000.0,
+   "payments": 31637000.0,
+   "closing": 673097000.0
+  },
+  {
+   "week_end": "2025-05-02",
+   "opening": 673097000.0,
+   "receipts": 23724000.0,
+   "payments": 322081000.0,
+   "closing": 374740000.0
+  },
+  {
+   "week_end": "2025-05-09",
+   "opening": 374740000.0,
+   "receipts": 26191000.0,
+   "payments": 35552000.0,
+   "closing": 365379000.0
+  },
+  {
+   "week_end": "2025-05-16",
+   "opening": 365379000.0,
+   "receipts": 326816000.0,
+   "payments": 98495000.0,
+   "closing": 593700000.0
+  },
+  {
+   "week_end": "2025-05-23",
+   "opening": 593700000.0,
+   "receipts": 85524000.0,
+   "payments": 33760000.0,
+   "closing": 645464000.0
+  },
+  {
+   "week_end": "2025-05-30",
+   "opening": 645464000.0,
+   "receipts": 25136000.0,
+   "payments": 36413000.0,
+   "closing": 634187000.0
+  },
+  {
+   "week_end": "2025-06-06",
+   "opening": 634187000.0,
+   "receipts": 209405000.0,
+   "payments": 289199000.0,
+   "closing": 554393000.0
+  },
+  {
+   "week_end": "2025-06-13",
+   "opening": 554393000.0,
+   "receipts": 26237000.0,
+   "payments": 34014000.0,
+   "closing": 546616000.0
+  },
+  {
+   "week_end": "2025-06-20",
+   "opening": 546616000.0,
+   "receipts": 204628000.0,
+   "payments": 137341000.0,
+   "closing": 613903000.0
+  },
+  {
+   "week_end": "2025-06-27",
+   "opening": 613903000.0,
+   "receipts": 26590000.0,
+   "payments": 37933000.0,
+   "closing": 602560000.0
+  },
+  {
+   "week_end": "2025-07-04",
+   "opening": 602560000.0,
+   "receipts": 217465000.0,
+   "payments": 304423000.0,
+   "closing": 515602000.0
+  },
+  {
+   "week_end": "2025-07-11",
+   "opening": 515602000.0,
+   "receipts": 25522000.0,
+   "payments": 37741000.0,
+   "closing": 503383000.0
+  },
+  {
+   "week_end": "2025-07-18",
+   "opening": 503383000.0,
+   "receipts": 175958000.0,
+   "payments": 94481000.0,
+   "closing": 584860000.0
+  },
+  {
+   "week_end": "2025-07-25",
+   "opening": 584860000.0,
+   "receipts": 226594000.0,
+   "payments": 34070000.0,
+   "closing": 777384000.0
+  },
+  {
+   "week_end": "2025-08-01",
+   "opening": 777384000.0,
+   "receipts": 25906000.0,
+   "payments": 309052000.0,
+   "closing": 494238000.0
+  },
+  {
+   "week_end": "2025-08-08",
+   "opening": 494238000.0,
+   "receipts": 24626000.0,
+   "payments": 31558000.0,
+   "closing": 487306000.0
+  },
+  {
+   "week_end": "2025-08-15",
+   "opening": 487306000.0,
+   "receipts": 216772000.0,
+   "payments": 91742000.0,
+   "closing": 612336000.0
+  },
+  {
+   "week_end": "2025-08-22",
+   "opening": 612336000.0,
+   "receipts": 182154000.0,
+   "payments": 35961000.0,
+   "closing": 758529000.0
+  },
+  {
+   "week_end": "2025-08-29",
+   "opening": 758529000.0,
+   "receipts": 26210000.0,
+   "payments": 33195000.0,
+   "closing": 751544000.0
+  },
+  {
+   "week_end": "2025-09-05",
+   "opening": 751544000.0,
+   "receipts": 218338000.0,
+   "payments": 268703000.0,
+   "closing": 701179000.0
+  },
+  {
+   "week_end": "2025-09-12",
+   "opening": 701179000.0,
+   "receipts": 26792000.0,
+   "payments": 34397000.0,
+   "closing": 693574000.0
+  },
+  {
+   "week_end": "2025-09-19",
+   "opening": 693574000.0,
+   "receipts": 194143000.0,
+   "payments": 97190000.0,
+   "closing": 790527000.0
+  },
+  {
+   "week_end": "2025-09-26",
+   "opening": 790527000.0,
+   "receipts": 210433000.0,
+   "payments": 37956000.0,
+   "closing": 963004000.0
+  },
+  {
+   "week_end": "2025-10-03",
+   "opening": 963004000.0,
+   "receipts": 24607000.0,
+   "payments": 265100000.0,
+   "closing": 722511000.0
+  },
+  {
+   "week_end": "2025-10-10",
+   "opening": 722511000.0,
+   "receipts": 24979000.0,
+   "payments": 35257000.0,
+   "closing": 712233000.0
+  },
+  {
+   "week_end": "2025-10-17",
+   "opening": 712233000.0,
+   "receipts": 284445000.0,
+   "payments": 91476000.0,
+   "closing": 905202000.0
+  },
+  {
+   "week_end": "2025-10-24",
+   "opening": 905202000.0,
+   "receipts": 80739000.0,
+   "payments": 37089000.0,
+   "closing": 948852000.0
+  },
+  {
+   "week_end": "2025-10-31",
+   "opening": 948852000.0,
+   "receipts": 26606000.0,
+   "payments": 292067000.0,
+   "closing": 683391000.0
+  },
+  {
+   "week_end": "2025-11-07",
+   "opening": 683391000.0,
+   "receipts": 214024000.0,
+   "payments": 34457000.0,
+   "closing": 862958000.0
+  },
+  {
+   "week_end": "2025-11-14",
+   "opening": 862958000.0,
+   "receipts": 24171000.0,
+   "payments": 35082000.0,
+   "closing": 852047000.0
+  },
+  {
+   "week_end": "2025-11-21",
+   "opening": 852047000.0,
+   "receipts": 271318000.0,
+   "payments": 93507000.0,
+   "closing": 1029858000.0
+  },
+  {
+   "week_end": "2025-11-28",
+   "opening": 1029858000.0,
+   "receipts": 23380000.0,
+   "payments": 36008000.0,
+   "closing": 1017230000.0
+  },
+  {
+   "week_end": "2025-12-05",
+   "opening": 1017230000.0,
+   "receipts": 187380000.0,
+   "payments": 317089000.0,
+   "closing": 887521000.0
+  },
+  {
+   "week_end": "2025-12-12",
+   "opening": 887521000.0,
+   "receipts": 21846000.0,
+   "payments": 33588000.0,
+   "closing": 875779000.0
+  },
+  {
+   "week_end": "2025-12-19",
+   "opening": 875779000.0,
+   "receipts": 79399000.0,
+   "payments": 140879000.0,
+   "closing": 814299000.0
+  },
+  {
+   "week_end": "2025-12-26",
+   "opening": 814299000.0,
+   "receipts": 22221000.0,
+   "payments": 36640000.0,
+   "closing": 799880000.0
+  },
+  {
+   "week_end": "2026-01-02",
+   "opening": 799880000.0,
+   "receipts": 211638000.0,
+   "payments": 268405000.0,
+   "closing": 743113000.0
+  },
+  {
+   "week_end": "2026-01-09",
+   "opening": 743113000.0,
+   "receipts": 22396000.0,
+   "payments": 35874000.0,
+   "closing": 729635000.0
+  },
+  {
+   "week_end": "2026-01-16",
+   "opening": 729635000.0,
+   "receipts": 23378000.0,
+   "payments": 103513000.0,
+   "closing": 649500000.0
+  },
+  {
+   "week_end": "2026-01-23",
+   "opening": 649500000.0,
+   "receipts": 187571000.0,
+   "payments": 35021000.0,
+   "closing": 802050000.0
+  },
+  {
+   "week_end": "2026-01-30",
+   "opening": 802050000.0,
+   "receipts": 22452000.0,
+   "payments": 33483000.0,
+   "closing": 791019000.0
+  },
+  {
+   "week_end": "2026-02-06",
+   "opening": 791019000.0,
+   "receipts": 188367000.0,
+   "payments": 271635000.0,
+   "closing": 707751000.0
+  },
+  {
+   "week_end": "2026-02-13",
+   "opening": 707751000.0,
+   "receipts": 22797000.0,
+   "payments": 32461000.0,
+   "closing": 698087000.0
+  },
+  {
+   "week_end": "2026-02-20",
+   "opening": 698087000.0,
+   "receipts": 180441000.0,
+   "payments": 96092000.0,
+   "closing": 782436000.0
+  },
+  {
+   "week_end": "2026-02-27",
+   "opening": 782436000.0,
+   "receipts": 22226000.0,
+   "payments": 34555000.0,
+   "closing": 770107000.0
+  },
+  {
+   "week_end": "2026-03-06",
+   "opening": 770107000.0,
+   "receipts": 211031000.0,
+   "payments": 308026000.0,
+   "closing": 673112000.0
+  },
+  {
+   "week_end": "2026-03-13",
+   "opening": 673112000.0,
+   "receipts": 24587000.0,
+   "payments": 34762000.0,
+   "closing": 662937000.0
+  },
+  {
+   "week_end": "2026-03-20",
+   "opening": 662937000.0,
+   "receipts": 165321000.0,
+   "payments": 100952000.0,
+   "closing": 727306000.0
+  },
+  {
+   "week_end": "2026-03-27",
+   "opening": 727306000.0,
+   "receipts": 24453000.0,
+   "payments": 37432000.0,
+   "closing": 714327000.0
+  },
+  {
+   "week_end": "2026-04-03",
+   "opening": 714327000.0,
+   "receipts": 215536000.0,
+   "payments": 278808000.0,
+   "closing": 651055000.0
+  },
+  {
+   "week_end": "2026-04-10",
+   "opening": 651055000.0,
+   "receipts": 24743000.0,
+   "payments": 35575000.0,
+   "closing": 640223000.0
+  },
+  {
+   "week_end": "2026-04-17",
+   "opening": 640223000.0,
+   "receipts": 84481000.0,
+   "payments": 100431000.0,
+   "closing": 624273000.0
+  },
+  {
+   "week_end": "2026-04-24",
+   "opening": 624273000.0,
+   "receipts": 125638000.0,
+   "payments": 37180000.0,
+   "closing": 712731000.0
+  },
+  {
+   "week_end": "2026-05-01",
+   "opening": 712731000.0,
+   "receipts": 197558000.0,
+   "payments": 271425000.0,
+   "closing": 638864000.0
+  },
+  {
+   "week_end": "2026-05-08",
+   "opening": 638864000.0,
+   "receipts": 26685000.0,
+   "payments": 38822000.0,
+   "closing": 626727000.0
+  },
+  {
+   "week_end": "2026-05-15",
+   "opening": 626727000.0,
+   "receipts": 26404000.0,
+   "payments": 98565000.0,
+   "closing": 554566000.0
+  },
+  {
+   "week_end": "2026-05-22",
+   "opening": 554566000.0,
+   "receipts": 349123000.0,
+   "payments": 34038000.0,
+   "closing": 869651000.0
+  },
+  {
+   "week_end": "2026-05-29",
+   "opening": 869651000.0,
+   "receipts": 24716000.0,
+   "payments": 35561000.0,
+   "closing": 858806000.0
+  },
+  {
+   "week_end": "2026-06-05",
+   "opening": 858806000.0,
+   "receipts": 25151000.0,
+   "payments": 282929000.0,
+   "closing": 601028000.0
+  },
+  {
+   "week_end": "2026-06-12",
+   "opening": 601028000.0,
+   "receipts": 216398000.0,
+   "payments": 33957000.0,
+   "closing": 783469000.0
+  },
+  {
+   "week_end": "2026-06-19",
+   "opening": 783469000.0,
+   "receipts": 182658000.0,
+   "payments": 134805000.0,
+   "closing": 831322000.0
+  },
+  {
+   "week_end": "2026-06-26",
+   "opening": 831322000.0,
+   "receipts": 26914000.0,
+   "payments": 34436000.0,
+   "closing": 823800000.0
+  },
+  {
+   "week_end": "2026-07-03",
+   "opening": 823800000.0,
+   "receipts": 216694000.0,
+   "payments": 317593000.0,
+   "closing": 722901000.0
+  },
+  {
+   "week_end": "2026-07-10",
+   "opening": 722901000.0,
+   "receipts": 26285000.0,
+   "payments": 33493000.0,
+   "closing": 715693000.0
+  },
+  {
+   "week_end": "2026-07-17",
+   "opening": 715693000.0,
+   "receipts": 173032000.0,
+   "payments": 94323000.0,
+   "closing": 794402000.0
+  },
+  {
+   "week_end": "2026-07-24",
+   "opening": 794402000.0,
+   "receipts": 206335000.0,
+   "payments": 31481000.0,
+   "closing": 969256000.0
+  },
+  {
+   "week_end": "2026-07-31",
+   "opening": 969256000.0,
+   "receipts": 24695000.0,
+   "payments": 316609000.0,
+   "closing": 677342000.0
+  },
+  {
+   "week_end": "2026-08-07",
+   "opening": 677342000.0,
+   "receipts": 25984000.0,
+   "payments": 34882000.0,
+   "closing": 668444000.0
+  },
+  {
+   "week_end": "2026-08-14",
+   "opening": 668444000.0,
+   "receipts": 24886000.0,
+   "payments": 35665000.0,
+   "closing": 657665000.0
+  },
+  {
+   "week_end": "2026-08-21",
+   "opening": 657665000.0,
+   "receipts": 365314000.0,
+   "payments": 94282000.0,
+   "closing": 928697000.0
+  },
+  {
+   "week_end": "2026-08-28",
+   "opening": 928697000.0,
+   "receipts": 25796000.0,
+   "payments": 33764000.0,
+   "closing": 920729000.0
+  },
+  {
+   "week_end": "2026-09-04",
+   "opening": 920729000.0,
+   "receipts": 26340000.0,
+   "payments": 291649000.0,
+   "closing": 655420000.0
+  },
+  {
+   "week_end": "2026-09-11",
+   "opening": 655420000.0,
+   "receipts": 25533000.0,
+   "payments": 35884000.0,
+   "closing": 645069000.0
+  },
+  {
+   "week_end": "2026-09-18",
+   "opening": 645069000.0,
+   "receipts": 226823000.0,
+   "payments": 96564000.0,
+   "closing": 775328000.0
+  },
+  {
+   "week_end": "2026-09-25",
+   "opening": 775328000.0,
+   "receipts": 23313000.0,
+   "payments": 34139000.0,
+   "closing": 764502000.0
+  },
+  {
+   "week_end": "2026-10-02",
+   "opening": 764502000.0,
+   "receipts": 130405000.0,
+   "payments": 296397000.0,
+   "closing": 598510000.0
+  },
+  {
+   "week_end": "2026-10-09",
+   "opening": 598510000.0,
+   "receipts": 25424000.0,
+   "payments": 35159000.0,
+   "closing": 588775000.0
+  },
+  {
+   "week_end": "2026-10-16",
+   "opening": 588775000.0,
+   "receipts": 288524000.0,
+   "payments": 91442000.0,
+   "closing": 785857000.0
+  },
+  {
+   "week_end": "2026-10-23",
+   "opening": 785857000.0,
+   "receipts": 24136000.0,
+   "payments": 32497000.0,
+   "closing": 777496000.0
+  },
+  {
+   "week_end": "2026-10-30",
+   "opening": 777496000.0,
+   "receipts": 25577000.0,
+   "payments": 34440000.0,
+   "closing": 768633000.0
+  },
+  {
+   "week_end": "2026-11-06",
+   "opening": 768633000.0,
+   "receipts": 199590000.0,
+   "payments": 304367000.0,
+   "closing": 663856000.0
+  },
+  {
+   "week_end": "2026-11-13",
+   "opening": 663856000.0,
+   "receipts": 42996000.0,
+   "payments": 33615000.0,
+   "closing": 673237000.0
+  },
+  {
+   "week_end": "2026-11-20",
+   "opening": 673237000.0,
+   "receipts": 185614000.0,
+   "payments": 103512000.0,
+   "closing": 755339000.0
+  }
+ ]
+}

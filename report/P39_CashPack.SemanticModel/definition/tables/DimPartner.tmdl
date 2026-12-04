@@ -1,0 +1,43 @@
+/// One row per non-operating partner.
+table DimPartner
+	lineageTag: 846e7e60-81f8-58ef-854c-cb157dce8d75
+
+	column partner_key
+		dataType: string
+		isHidden
+		lineageTag: 76dc9088-723c-5488-a725-04f14a3c3eca
+		summarizeBy: none
+		sourceColumn: partner_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Non-operating partner (fictional).
+	column partner
+		dataType: string
+		lineageTag: 0a54bf48-b7a1-5de5-ae44-a27c52a3ce76
+		summarizeBy: none
+		sourceColumn: partner
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Partner's participating interest.
+	column participating_interest
+		dataType: double
+		formatString: 0%
+		lineageTag: 0544cf0b-afed-563d-83f1-147486fc8dbe
+		summarizeBy: none
+		sourceColumn: participating_interest
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimPartner = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data\DimPartner.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"partner_key", type text}, {"partner", type text}, {"participating_interest", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

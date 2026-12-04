@@ -1,0 +1,35 @@
+relationship r_cf_week
+	fromColumn: FactCashFlow.week_end
+	toColumn: DimWeek.week_end
+
+relationship r_cf_cat
+	fromColumn: FactCashFlow.category_key
+	toColumn: DimCategory.category_key
+
+relationship r_fc_week
+	fromColumn: FactForecast.target_week
+	toColumn: DimWeek.week_end
+
+relationship r_fc_cat
+	fromColumn: FactForecast.category_key
+	toColumn: DimCategory.category_key
+
+relationship r_fc_snap
+	fromColumn: FactForecast.snapshot_week
+	toColumn: 'Forecast Snapshot'.snapshot_week
+
+relationship r_bb_week
+	fromColumn: FactBankBalance.week_end
+	toColumn: DimWeek.week_end
+
+relationship r_bb_acc
+	fromColumn: FactBankBalance.account_key
+	toColumn: DimAccount.account_key
+
+relationship r_rc_week
+	fromColumn: FactRC.week_end
+	toColumn: DimWeek.week_end
+
+relationship r_cc_partner
+	fromColumn: FactCashCall.partner_key
+	toColumn: DimPartner.partner_key

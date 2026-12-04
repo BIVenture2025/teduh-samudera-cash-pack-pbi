@@ -1,0 +1,43 @@
+/// One row per bank account.
+table DimAccount
+	lineageTag: f02b225f-e3ae-51e3-8183-81d68ba3fee4
+
+	column account_key
+		dataType: string
+		isHidden
+		lineageTag: 578d6288-6768-5f45-98f1-a0a7cfe586e6
+		summarizeBy: none
+		sourceColumn: account_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Bank account.
+	column account
+		dataType: string
+		lineageTag: aaa96bdd-4176-52b1-b346-56fc2b4e35db
+		summarizeBy: none
+		sourceColumn: account
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e4246c2a-0ca3-5981-b5c2-ba33cf504f9c
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimAccount = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\data\DimAccount.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"account_key", type text}, {"account", type text}, {"sort_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

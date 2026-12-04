@@ -1,0 +1,19 @@
+/// Ringgit amount in millions as words: RM 23.6m. A negative amount gets a minus sign (U+2212).
+function 'Local.RMm' =
+		( amount : NUMERIC, decimals : INT64 ) =>
+		VAR _fmt = IF ( decimals = 0, "#,0", "#,0.0" )
+		RETURN
+		    IF ( ISBLANK ( amount ), "", IF ( amount < 0, UNICHAR ( 8722 ), "" ) & "RM " & FORMAT ( ABS ( amount ) / 1e6, _fmt, "en-US" ) & "m" )
+	lineageTag: d3b36b29-31d4-57c4-84ee-5f58133633ba
+
+/// A ratio as a signed percentage with one decimal, minus sign U+2212: +3.0% or −1.2%.
+function 'Local.PctSigned' =
+		( ratio : NUMERIC ) =>
+		IF ( ISBLANK ( ratio ), "", SUBSTITUTE ( FORMAT ( ratio, "+0.0%;-0.0%;0.0%", "en-US" ), "-", UNICHAR ( 8722 ) ) )
+	lineageTag: 8d59fe3a-1a46-5823-a631-2ceb375021f0
+
+/// A date as d mmm yyyy: 5 Feb 2027.
+function 'Local.Day' =
+		( d : DATETIME ) =>
+		IF ( ISBLANK ( d ), "", FORMAT ( d, "d mmm yyyy", "en-US" ) )
+	lineageTag: 63e6e31c-fd31-5402-99fb-fc32a779e06d

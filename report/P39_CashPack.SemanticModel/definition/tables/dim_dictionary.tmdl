@@ -1,0 +1,30 @@
+/// Live data dictionary: every visible measure that carries a description, read from the model itself.
+table dim_dictionary
+	lineageTag: ebd8b170-c9f4-5167-a380-56df6e1ff14a
+
+	column Term
+		dataType: string
+		lineageTag: 856dbacf-3af7-588a-82b7-d1818c8d3370
+		summarizeBy: none
+		sourceColumn: [Term]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Meaning
+		dataType: string
+		lineageTag: 2783c0c2-ec56-5015-a3eb-320202a59d53
+		summarizeBy: none
+		sourceColumn: [Meaning]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_dictionary = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    FILTER(INFO.VIEW.MEASURES(), LEFT([Name], 1) <> "_" && NOT ISBLANK([Description]) && [Description] <> ""),
+				    "Term", [Name],
+				    "Meaning", [Description]
+				)
+
+	annotation PBI_ResultType = Table

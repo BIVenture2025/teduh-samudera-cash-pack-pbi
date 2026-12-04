@@ -1,0 +1,113 @@
+{
+ "about": "P39 facts, recounted by 01_Design/recount.py from 02_Build/data/*.csv (seed 39). DAX names follow the measure contracts in P39_Implementation_Guide.md.",
+ "facts": [
+  {
+   "id": "cash_today",
+   "dax": "[Cash Today]",
+   "value": 755339000.0,
+   "tol": 1000,
+   "source": "recount.py"
+  },
+  {
+   "id": "undrawn_rc",
+   "dax": "[Undrawn RC]",
+   "value": 300000000.0,
+   "tol": 0,
+   "source": "recount.py"
+  },
+  {
+   "id": "headroom",
+   "dax": "[Headroom]",
+   "value": 905339000.0,
+   "tol": 1000,
+   "source": "recount.py"
+  },
+  {
+   "id": "lowest_forecast_cash",
+   "dax": "[Lowest Forecast Cash]",
+   "value": 126401000.0,
+   "tol": 1000,
+   "source": "recount.py"
+  },
+  {
+   "id": "weeks_below_buffer",
+   "dax": "[Weeks Below Buffer]",
+   "value": 1,
+   "tol": 0,
+   "source": "recount.py"
+  },
+  {
+   "id": "rc_draw_needed",
+   "dax": "[RC Draw Needed]",
+   "value": 23599000.0,
+   "tol": 1000,
+   "source": "recount.py"
+  },
+  {
+   "id": "change_since_last_week",
+   "dax": "[Forecast Change Since Last Week]",
+   "value": -135046000.0,
+   "tol": 1000,
+   "source": "recount.py"
+  },
+  {
+   "id": "wape_h1",
+   "dax": "CALCULATE ( [Forecast WAPE], FactForecast[horizon] = 1 )",
+   "value": 0.616338,
+   "tol": 0.0005,
+   "source": "recount.py"
+  },
+  {
+   "id": "wape_h13",
+   "dax": "CALCULATE ( [Forecast WAPE], FactForecast[horizon] = 13 )",
+   "value": 0.642519,
+   "tol": 0.0005,
+   "source": "recount.py"
+  },
+  {
+   "id": "capex_bias",
+   "dax": "CALCULATE ( [Forecast Bias], DimCategory[category_key] = \"CX\" )",
+   "value": -0.01332,
+   "tol": 0.0005,
+   "source": "recount.py"
+  },
+  {
+   "id": "overdue_total",
+   "dax": "[Overdue Cash Calls]",
+   "value": 56672000.0,
+   "tol": 0,
+   "source": "recount.py"
+  },
+  {
+   "id": "headroom_at_lowest_week",
+   "dax": "[Headroom at Lowest Week]",
+   "value": 276401000.0,
+   "tol": 1000,
+   "source": "recount.py"
+  },
+  {
+   "id": "wape_ex_capex",
+   "dax": "CALCULATE ( [Forecast WAPE], DimCategory[category_key] <> \"CX\" )",
+   "value": 0.216534,
+   "tol": 0.0005,
+   "source": "recount.py"
+  },
+  {
+   "id": "lowest_forecast_cash_last_week",
+   "dax": "CALCULATE ( [Lowest Forecast Cash], 'Forecast Snapshot'[snapshot_week] = DATE ( 2026, 11, 13 ) )",
+   "value": 290537000.0,
+   "tol": 1000,
+   "source": "recount.py"
+  }
+ ],
+ "outcomes": {
+  "Overview Title": {
+   "grain": [
+    "'Forecast Snapshot'[snapshot_week]"
+   ],
+   "by": [],
+   "over": [],
+   "must_distinguish": []
+  }
+ }
+}

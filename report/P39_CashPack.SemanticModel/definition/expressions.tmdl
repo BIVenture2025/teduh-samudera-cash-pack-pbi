@@ -1,0 +1,4 @@
+expression DataFolder = "C:\path\to\teduh-samudera-cash-pack-pbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ec54ce73-95d9-583b-9ad2-95734e5ab83d
+
+	annotation PBI_ResultType = Text

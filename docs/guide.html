@@ -1,0 +1,265 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teduh Samudera cash pack: rebuild guide</title>
+<meta name="description" content="Rebuild a 13-week cash and liquidity Power BI report from source files: generator, recount, model and report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--paper:#EFEAE0;--paper2:#E5DED1;--paper3:#F7F4EE;--white:#FCFAF7;
+ --ink:#16191E;--ink2:#2A3038;--ink3:#5C6470;--slate:#5C6E7C;--slate2:#8A9AA6;
+ --verm:#D8452C;--amber:#E5A94E;--sage:#7C8B7A;--line:rgba(22,25,30,.13);
+ --line2:rgba(22,25,30,.07);--serif:"Fraunces",Palatino,Georgia,serif;
+ --sans:"Inter","Segoe UI",-apple-system,Helvetica,Arial,sans-serif;
+ --mono:"SFMono-Regular",Consolas,Menlo,monospace}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;
+ line-height:1.68;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.14}
+a{color:var(--verm);text-decoration:none}a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.86em;background:var(--paper2);padding:.12em .38em;border-radius:3px}
+.shell{display:grid;grid-template-columns:268px 1fr;max-width:1340px;margin:0 auto}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:30px 20px 40px;
+ border-right:1px solid var(--line)}
+.main{padding:44px 56px 120px;min-width:0}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;
+ border-right:0;border-bottom:1px solid var(--line)}.main{padding:26px 18px 70px}}
+.brand{font-family:var(--serif);font-size:19px;line-height:1.2}
+.brand small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.17em;
+ text-transform:uppercase;color:var(--slate2);margin-bottom:7px}
+.prog{margin:18px 0 20px}
+.progbar{height:5px;background:var(--paper2);border-radius:3px;overflow:hidden}
+.progfill{height:100%;width:0;background:var(--verm);transition:width .35s}
+.progtxt{font-size:11.5px;color:var(--ink3);margin-top:7px}
+.nav a{display:block;padding:6px 10px;border-radius:5px;font-size:13.5px;color:var(--ink2);
+ border-left:2px solid transparent}
+.nav a:hover{background:var(--paper3);text-decoration:none}
+.nav a.on{background:var(--white);border-left-color:var(--verm);font-weight:600;color:var(--ink)}
+.nav .grp{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--slate2);
+ margin:17px 0 5px;padding-left:10px}
+.tog{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink3);margin-top:18px;
+ padding:9px 10px;background:var(--paper3);border-radius:6px;cursor:pointer;border:1px solid var(--line2)}
+.tog input{accent-color:var(--verm)}
+.hero{border-bottom:1px solid var(--line);padding-bottom:32px;margin-bottom:38px}
+.kick{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--verm);font-weight:600;
+ margin-bottom:13px}
+.hero h1{font-size:clamp(31px,4.4vw,50px);margin-bottom:15px}
+.lede{font-size:19px;color:var(--ink2);max-width:66ch}
+.facts{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px}
+.fact b{display:block;font-family:var(--serif);font-size:26px;line-height:1}
+.fact span{font-size:11.5px;color:var(--ink3)}
+section{scroll-margin-top:18px;margin-bottom:50px}
+h2{font-size:31px;margin-bottom:6px}h3{font-size:20px;margin:28px 0 9px}
+.sub{color:var(--ink3);font-size:15px;margin-bottom:20px;max-width:70ch}
+p{margin-bottom:14px;max-width:72ch}
+ul,ol{margin:0 0 15px 24px}li{margin-bottom:8px;max-width:70ch}
+figure{margin:20px 0 24px}
+figure img{width:100%;border:1px solid var(--line);border-radius:9px;display:block;background:var(--white)}
+figcaption{font-size:12.5px;color:var(--ink3);margin-top:9px;font-style:italic}
+.step{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:26px 30px;
+ margin-bottom:20px}
+.shead{display:flex;gap:15px;align-items:flex-start;margin-bottom:4px}
+.sno{flex:none;width:34px;height:34px;border-radius:8px;background:var(--ink);color:var(--paper);
+ font-family:var(--serif);font-size:16px;display:grid;place-items:center;margin-top:3px}
+.shead h3{margin:0;font-size:21px;flex:1}
+.chk{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--ink3);cursor:pointer;
+ flex:none;padding-top:7px;user-select:none}
+.chk input{accent-color:var(--sage);width:16px;height:16px}
+.meta{font-size:11.5px;color:var(--slate2);margin:0 0 15px 49px}
+.step.done{opacity:.6}.step.done .sno{background:var(--sage)}
+.plain{font-size:16.5px;color:var(--ink2)}
+.why{background:var(--paper3);border-radius:8px;padding:13px 17px;margin:14px 0;font-size:14.5px}
+.why b{color:var(--ink)}
+.code{position:relative;margin:14px 0}
+.code pre{background:#1B1F26;color:#E8E3DA;padding:15px 17px;border-radius:8px;overflow-x:auto;
+ font-family:var(--mono);font-size:12.6px;line-height:1.62}
+.cp{position:absolute;top:7px;right:8px;background:#2E353F;color:#C8CDD4;border:0;padding:4px 10px;
+ border-radius:5px;font-size:11px;cursor:pointer;font-family:var(--sans)}
+.cp:hover{background:#3C4552;color:#fff}.cp.ok{background:var(--sage);color:#fff}
+details{margin:14px 0;border-radius:0 7px 7px 0}
+details summary{cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;
+ gap:9px;align-items:baseline;padding:12px 17px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";font-size:12px;transition:transform .18s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 17px 15px 34px;font-size:14.5px}
+.trap{border-left:3px solid var(--verm);background:#FBF0EC}
+.trap summary{color:#A8321F}
+.tech{border-left:3px solid var(--slate2);background:var(--paper3)}
+.tech summary{color:var(--slate)}
+.note{border-left:3px solid var(--slate2);background:var(--paper3);padding:13px 17px;
+ border-radius:0 7px 7px 0;margin:15px 0;font-size:14.5px}
+.warn{border-left:3px solid var(--amber);background:#FDF6E9;padding:13px 17px;
+ border-radius:0 7px 7px 0;margin:15px 0;font-size:14.5px}
+.win{border-left:3px solid var(--sage);background:#F1F4EF;padding:13px 17px;
+ border-radius:0 7px 7px 0;margin:15px 0;font-size:14.5px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.2px}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);
+ border-bottom:1.5px solid var(--line);padding:9px 11px 9px 0}
+td{padding:10px 11px 10px 0;border-bottom:1px solid var(--line2);vertical-align:top}
+.dl{display:block;background:var(--ink);color:var(--paper);padding:18px 22px;border-radius:10px;
+ margin:18px 0;text-decoration:none}
+.dl:hover{text-decoration:none;background:#22272F}
+.dl b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:3px;color:var(--paper)}
+.dl span{font-size:13.5px;color:#A8AEB6}
+.hideNonTrap .step > *:not(.trap):not(.shead):not(.meta){display:none}
+.hideNonTrap .nogo{display:none}
+footer{border-top:1px solid var(--line);padding-top:26px;margin-top:56px;font-size:13px;color:var(--ink3)}
+</style></head><body>
+<div class="shell">
+<aside class="side">
+ <div class="brand"><small>Rebuild guide</small>13-week cash and liquidity pack</div>
+ <div class="prog"><div class="progbar"><div class="progfill"></div></div>
+  <div class="progtxt">0 of 7 steps done</div></div>
+ <nav class="nav"><a href="#top">Overview</a><a href="#s1">1 Get the code</a><a href="#s2">2 Generate the data</a><a href="#s3">3 Recount the answers</a><a href="#s4">4 Open the report</a><a href="#s5">5 Read the pages</a><a href="#s6">6 Rebuild from code</a><a href="#s7">7 Check it</a><a href="#traps">Traps</a><a href="#limits">Known limits</a></nav>
+ <label class="tog"><input type="checkbox" id="trapOnly"> Show only the gotchas</label>
+</aside>
+<main class="main">
+<section id="top"><div class="hero"><div class="kick">Rebuild guide &middot; Power BI</div><h1>13-week cash and liquidity pack</h1>
+<p class="lede">Rebuild a five-page Power BI report that tells a CFO how much cash and headroom there is, whether any of the next 13 weeks falls below the minimum cash buffer and what RC draw would cover it, how far to trust the forecast, and which partner is late on cash calls.</p>
+<div class="facts"><div class="fact"><b>RM 23.6 m</b><span>RC draw that covers the one week below the buffer</span></div><div class="fact"><b>14 / 14</b><span>headline figures equal an independent recount</span></div><div class="fact"><b>99 / 99</b><span>weeks where the books close</span></div></div>
+</div>
+<p class="plain"><b>The company is fictional and all data is synthetic.</b> Teduh Samudera Energy, three offshore PSCs, two non-operating partners, January 2025 to November 2026. The report is source files you open in Power BI Desktop; there is no live link.</p>
+<p><a href="https://github.com/BIVenture2025/teduh-samudera-cash-pack-pbi"><b>Source on GitHub</b></a> &middot; <a href="https://github.com/BIVenture2025/teduh-samudera-cash-pack-pbi/archive/refs/heads/main.zip">Download ZIP</a></p>
+<div class="why"><b>What a reader gets.</b> The files, the generator that makes the data, and a recount that checks the report's answers without Power BI. The pack's own error rate and the forecast's timing problem are on the page, not hidden.</div>
+</section>
+
+<section id="s1"><div class="step">
+ <div class="shead"><div class="sno">1</div><h3>Get the code and see what is in it</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 10 min</p>
+ 
+<p class="plain">Everything is in one repository. Download it, unzip it, and keep the folder path short: Power BI Desktop and Windows both dislike long paths.</p>
+<p><a href="https://github.com/BIVenture2025/teduh-samudera-cash-pack-pbi/archive/refs/heads/main.zip"><b>Download the repository (ZIP)</b></a>, or clone it:</p>
+<div class="code"><pre>git clone https://github.com/BIVenture2025/teduh-samudera-cash-pack-pbi.git
+cd teduh-samudera-cash-pack-pbi</pre></div>
+<table><thead><tr><th style="width:26%">Folder</th><th>What is in it</th></tr></thead><tbody>
+<tr><td><code>data/</code></td><td>The seeded generator (<code>generate_data.py</code>) and the frozen control totals</td></tr>
+<tr><td><code>checks/</code></td><td>The independent recount (<code>recount.py</code>), the facts it writes, and the second agent's audit script</td></tr>
+<tr><td><code>generator/</code></td><td>The model generator (TMDL), the report generator (PBIR), the theme and the PBIR helper library</td></tr>
+<tr><td><code>report/</code></td><td><code>P39_CashPack.pbip</code>, the semantic model and the report, exactly as generated</td></tr>
+<tr><td><code>docs/</code></td><td>This guide, the brief, the design guide and package, the audit, the build record and the next-version list</td></tr>
+</tbody></table>
+<div class="why"><b>Why the CSVs are not in the repository.</b> They are output, and the generator reproduces them from a fixed seed. Shipping the recipe means the control totals can fail if something is wrong, which a copy of the answer never can.</div><div class="note">You need Power BI Desktop on Windows (a recent release; the model uses DAX user-defined functions, compatibility level 1702) and Python 3.10 or later. The Python scripts use the standard library only. No Fabric capacity, workspace or licence beyond Desktop is needed.</div>
+</div></section>
+<section id="s2"><div class="step">
+ <div class="shead"><div class="sno">2</div><h3>Generate the sample data</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 2 min</p>
+ 
+<p class="plain">Teduh Samudera is an imaginary upstream operator of three offshore production sharing contracts (PSCs), with two non-operating partners
+that pay their share of costs through monthly cash calls. The generator writes weekly actual cash flows from January 2025 to the week ending 20 November 2026,
+the bank balances of four accounts, the revolving credit (RC) facility, the cash calls, and a 13-week forecast taken every Friday since January 2026.</p>
+<div class="code"><pre>python data/generate_data.py</pre></div>
+<p>It writes nine CSVs (one of them the policy table) into <code>data/</code> and rewrites <code>data/control_totals.json</code>; <code>git diff</code> should show nothing.
+The numbers to look for: cash at the as-of week <b>RM 755,339,000</b>, and <code>every_week_closes: true</code>.</p>
+<div class="why"><b>The story is planted, so the report has something true to find.</b> The latest forecast drops a crude cargo in the week ending 8 January 2027, so one week, the week ending 5 February 2027, falls below the RM 150 m minimum cash buffer. Treasury forecasts month-end capex a week early. One partner pays three cash calls late and the last is still open. A pack that finds nothing proves nothing.</div><details class="trap"><summary>Every week must close</summary><div class="body">Opening cash plus receipts less payments must equal the sum of the bank balances, every week. The generator asserts it for all 99 weeks; if it fails, find out why rather than editing the file.</div></details>
+</div></section>
+<section id="s3"><div class="step">
+ <div class="shead"><div class="sno">3</div><h3>Recount the answers before you trust the report</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 1 min</p>
+ 
+<p class="plain">Fourteen numbers carry the pack: cash today, headroom, the lowest forecast week, the RC draw, the change since last week, forecast error and bias, the
+overdue cash calls. A plain Python script recomputes each one straight from the CSVs, with no Power BI involved.</p>
+<div class="code"><pre>python checks/recount.py</pre></div>
+<p>It writes <code>checks/recount.json</code> and <code>checks/facts.json</code>. Each fact names the DAX that should return it, so you can run the same list against
+the model in Power BI (DAX query view) and compare. In the build all 14 matched.</p>
+<div class="win"><b>The recount had a bug, and a second, independent script caught it.</b> The first recount started last week's forecast path from this week's cash, so its lowest week read RM 82.1 m too high. A second script written separately (<code>checks/audit_second_agent.py</code>) found it before the report was built. Every headline figure was then agreed to the RM 1,000 by both.</div>
+</div></section>
+<section id="s4"><div class="step">
+ <div class="shead"><div class="sno">4</div><h3>Open the report and point it at your data</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 10 min</p>
+ 
+<p class="plain">The semantic model is an import model: it reads the CSVs from a folder. That folder is a parameter, so one edit moves the whole report to your machine.</p>
+<ol>
+<li>Open <code>report/P39_CashPack.pbip</code> in Power BI Desktop.</li>
+<li><b>Home &rarr; Transform data &rarr; Edit parameters.</b> Set <code>DataFolder</code> to the folder you cloned, for example <code>C:\Work\teduh-samudera-cash-pack-pbi</code>. No trailing slash; the model adds <code>\data\</code> itself.</li>
+<li>Close and apply, then <b>Refresh</b>. All five pages fill with data.</li>
+</ol>
+<figure><img src="img/overview.png" alt="Page 1, Overview. The title is a sentence computed from the data: cash stays above the buffer in 12 of 13 weeks, and a RM 23.6m RC draw covers the week ending 5 Feb 2027." loading="lazy"><figcaption>Page 1, Overview. The title is a sentence computed from the data: cash stays above the buffer in 12 of 13 weeks, and a RM 23.6m RC draw covers the week ending 5 Feb 2027.</figcaption></figure><div class="warn"><b>A reopened project has no data until you refresh it.</b> The file holds the model and the report, not the numbers. If every visual is empty, refresh.</div><details class="trap"><summary>The path in the file is a placeholder</summary><div class="body"><code>expressions.tmdl</code> ships with <code>C:\path\to\teduh-samudera-cash-pack-pbi</code> so no machine path is published. A refresh before you set the parameter fails with a missing-file message; setting the parameter is the whole fix.</div></details>
+</div></section>
+<section id="s5"><div class="step">
+ <div class="shead"><div class="sno">5</div><h3>Read the pages</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 10 min</p>
+ 
+<p class="plain">Each page has one job, and its title is a sentence the model writes from the data, so it changes when the data does.</p>
+<p><b>Forecast taken</b> (on pages 1 and 2) replays the pack as of any earlier Friday. Nothing picked means the latest forecast.</p>
+<figure><img src="img/forecast.png" alt="Page 2, 13-week forecast. Crude oil sales are RM 162.0m lower than last week&#x27;s forecast, most of it in the week ending 8 Jan 2027; the table shows every category by week." loading="lazy"><figcaption>Page 2, 13-week forecast. Crude oil sales are RM 162.0m lower than last week's forecast, most of it in the week ending 8 Jan 2027; the table shows every category by week.</figcaption></figure><figure><img src="img/accuracy.png" alt="Page 3, Accuracy. Forecast error is 65% overall and 22% without capex. Capex is right in total (bias −1.3%) but lands a week later than forecast, which bias alone cannot show." loading="lazy"><figcaption>Page 3, Accuracy. Forecast error is 65% overall and 22% without capex. Capex is right in total (bias −1.3%) but lands a week later than forecast, which bias alone cannot show.</figcaption></figure><figure><img src="img/partners.png" alt="Page 4, Partners. Bayu Selatan Petroleum owes RM 56.7m, 36 days overdue, and paid two earlier calls more than a week late." loading="lazy"><figcaption>Page 4, Partners. Bayu Selatan Petroleum owes RM 56.7m, 36 days overdue, and paid two earlier calls more than a week late.</figcaption></figure><figure><img src="img/guide.png" alt="Page 5, Guide. How to read the pack, and a data dictionary read from the model&#x27;s own measure descriptions." loading="lazy"><figcaption>Page 5, Guide. How to read the pack, and a data dictionary read from the model's own measure descriptions.</figcaption></figure><details class="tech"><summary>How forecast error is measured</summary><div class="body">WAPE is the sum of the absolute misses divided by the sum of the actuals, over every forecast row whose week has passed. It is computed row by row: netting first, counting each actual once per week, or including weeks that have not happened yet each gave a different and wrong number (58%, 755% and 101% in the audit).</div></details>
+</div></section>
+<section id="s6"><div class="step">
+ <div class="shead"><div class="sno">6</div><h3>Rebuild the files from code (optional)</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 15 min</p>
+ 
+<p class="plain">The <code>report/</code> folder is generated, not hand-drawn. To change the model or the layout, change the generator and regenerate, so the files and the code never drift apart.</p>
+<div class="code"><pre># 1. set DATA_FOLDER at the top of generator/build_model.py to your clone, then:
+python generator/build_model.py out
+python generator/build_report.py generator/CFPA_Executive_Theme.json generator out</pre></div>
+<p>The first command writes <code>out/P39_CashPack.SemanticModel</code>, the second <code>out/P39_CashPack.Report</code> and <code>out/P39_CashPack.pbip</code>. In the build, regenerating to a scratch folder gave files identical to the shipped ones (80 of 80).</p>
+<div class="warn"><b>Generate the model first, then the report.</b> The report reads the model's names. Never regenerate over a file that is open with unsaved changes in Desktop: write to a scratch folder and compare.</div>
+</div></section>
+<section id="s7"><div class="step">
+ <div class="shead"><div class="sno">7</div><h3>Check it</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 10 min</p>
+ 
+<p class="plain">Do not trust a report because it looks right. These are the checks the build passed.</p>
+<ul>
+<li><b>Answers.</b> The model returns all 14 recounted facts (amounts to the ringgit). The Overview title gives 47 different sentences over the 47 forecast Fridays, and never says "all 13 weeks" when a week is below the buffer.</li>
+<li><b>Books close.</b> 99 of 99 weeks: closing cash from the roll-forward equals the bank balances.</li>
+<li><b>No orphan rows.</b> All 9 relationships have a dimension row for every fact row.</li>
+<li><b>Structure.</b> 46 of 46 visuals validate; the official <code>powerbi-report-author</code> validator reports 0 errors and 0 warnings; an accessibility and contrast inspector reports 0 findings over 244 checks.</li>
+<li><b>Seen, not assumed.</b> All 46 visuals were captured stable in Power BI Desktop.</li>
+</ul>
+<div class="win"><b>The checks that found real defects were the ones that read the live model.</b> Every file check passed a model in which 18 measures could not evaluate; a query on the open model found it in one line.</div>
+</div></section>
+<h2 id="traps">The traps table</h2>
+<p>What the author learned and a reader would otherwise find out the hard way.</p>
+<table><thead><tr><th style="width:30%">Trap</th><th>What happens</th><th style="width:34%">Fix</th></tr></thead><tbody>
+<tr><td><b>Renaming an imported column</b></td><td>Measures that still use the source name stop evaluating; every file check still passes</td><td>Query <code>INFO.MEASURES()</code> for State &lt;&gt; 1 right after the first refresh</td></tr>
+<tr><td><b>A forecast path started from today's cash</b></td><td>Every earlier forecast reads too high (RM 82.1 m here)</td><td>Start each forecast path from the closing cash of its own snapshot week</td></tr>
+<tr><td><b>WAPE computed at the wrong grain</b></td><td>Netting first, one actual per week, or future weeks: 58%, 755% or 101% instead of the right figure</td><td>Sum absolute misses row by row, only for weeks on or before the as-of week</td></tr>
+<tr><td><b>Bias read as accuracy</b></td><td>Capex shows −1.3% bias with a 191% error</td><td>Show timing on its own chart; bias cannot see a week-early forecast</td></tr>
+<tr><td><b>Card clutter</b></td><td>The new card visual draws a rule under the value and a band behind the reference label by default</td><td><code>divider.show = false</code>, reference-label background off; a taller card rather than more padding</td></tr>
+<tr><td><b>Matrix totals</b></td><td>A matrix visual cannot switch its subtotals off in PBIR</td><td>Use the pivot table type, which has row and column subtotal switches</td></tr>
+<tr><td><b>Reopened project shows no data</b></td><td>Every visual reads empty</td><td>Refresh after opening</td></tr>
+</tbody></table>
+
+<h2 id="limits">Known limits</h2>
+<div class="warn"><b>1. A design for a treasury pack, not a treasury system.</b> The forecast is the treasury's own weekly forecast kept as snapshots; there is no forecasting model, and all data is synthetic.</div>
+<div class="warn"><b>2. Titles say what, not why.</b> The crude change is shown as RM 162.0 m less cash in the week ending 8 Jan 2027. The cause, a cargo dropped from the plan, is not in the data, so the title does not claim it.</div>
+<div class="warn"><b>3. No timing measure.</b> Capex timing is shown by the week-of-month chart only; a measure that compares each forecast with the next week's actual is listed in <code>docs/NEXT_VERSION.md</code>.</div>
+<p>Smaller deviations from the design: the Forecast taken slicer reads "All" when nothing is picked (the measures then use the latest week); card values use Power BI display units ("RM 755.3M") while titles write "m"; payments are the theme's navy, not the mock-up's purple; the slicer is the standard dropdown.</p>
+<h2 id="notdo">What this does not do</h2>
+<p>No live source (the data is imported from CSV files in a folder), no row-level security, no refresh schedule and no Fabric item. There is no publish-to-web link: it is delivered as PBIP source files.</p>
+<div class="note"><b>If you publish it.</b> The model is not in a Power BI service workspace here, so the setting "Allow any person with only read permissions to use AI" does not apply. If you publish it to a workspace, that setting's default is on. The data is synthetic.</div>
+
+<footer>Built by <b>Yeong Wai Son</b>, Kuala Lumpur &middot; <a href="https://github.com/BIVenture2025/teduh-samudera-cash-pack-pbi">Source on GitHub</a> &middot; <a href="https://github.com/BIVenture2025/teduh-samudera-cash-pack-pbi/archive/refs/heads/main.zip">Download ZIP</a> &middot; MIT licence. Synthetic data; Teduh Samudera Energy is fictional.</footer>
+</main></div>
+<script>
+const boxes=[...document.querySelectorAll('.chk input')];
+const fill=document.querySelector('.progfill'),ptxt=document.querySelector('.progtxt');
+function upd(){const n=boxes.filter(b=>b.checked).length;
+ fill.style.width=(n/boxes.length*100)+'%';ptxt.textContent=n+' of '+boxes.length+' steps done';}
+boxes.forEach(b=>b.addEventListener('change',()=>{b.closest('.step').classList.toggle('done',b.checked);upd();}));
+upd();
+document.querySelectorAll('.code').forEach(c=>{const b=document.createElement('button');
+ b.className='cp';b.textContent='Copy';
+ b.onclick=()=>navigator.clipboard.writeText(c.querySelector('pre').innerText).then(()=>{
+  b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1400)});
+ c.appendChild(b);});
+const links=[...document.querySelectorAll('.nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+ links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}),
+ {rootMargin:'-12% 0px -78% 0px'}).observe&&secs.forEach(s=>
+ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+ links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}),
+ {rootMargin:'-12% 0px -78% 0px'}).observe(s));
+document.getElementById('trapOnly').addEventListener('change',e=>
+ document.body.classList.toggle('hideNonTrap',e.target.checked));
+</script></body></html>
