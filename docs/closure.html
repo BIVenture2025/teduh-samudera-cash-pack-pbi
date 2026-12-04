@@ -244,17 +244,17 @@
 <tr>
 <td>Requests on record</td>
 <td>267</td>
-<td>227</td>
+<td>273</td>
 </tr>
 <tr>
 <td>Tool calls per request</td>
 <td>1.29</td>
-<td>1.35</td>
+<td>1.30</td>
 </tr>
 <tr>
 <td>Cache read per request</td>
 <td>289,297</td>
-<td>474,270</td>
+<td>440,357</td>
 </tr>
 </tbody>
 </table>
@@ -266,7 +266,7 @@
 1. Renamed columns in the generator without renaming the measures that use them: 18 measures in error at first open (HANDOVER_S3 item 6).
 2. Trusted <code>visual_formatting_props.json</code> for pivotTable; the official CLI disagreed (inbox row, P39 Build).
 3. Called <code>add_repo</code> before the repository existed; it failed and had to be retried after creation (L-P39-1).
-4. Saved the S3 usage file by subtraction with its groups under a sub-key, so <code>--merge</code> counted 110 tool calls instead of 306 (L-P39-4).</p>
+4. Saved the S3 usage file by subtraction with its groups under a sub-key, so <code>--merge</code> first counted 110 tool calls instead of 306 for S1 to S3 (L-P39-4).</p>
 <p><strong>What the owner did that cost time</strong>
 - Skipping G2b moved the look check from one page to five, and the card rework then touched every page with cards. The owner's call was reasonable on pace; its cost was one regenerate, re-check and re-capture round.
 - Continuing in one conversation for Design, Build and Publish raised the cache read per request (C6).</p>
@@ -309,9 +309,15 @@
 <td style="text-align: right;">73,637,982</td>
 <td style="text-align: right;">507,848</td>
 </tr>
+<tr>
+<td>S3b (deck and Close, after the next summary)</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">12,558,117</td>
+<td style="text-align: right;">273,003</td>
+</tr>
 </tbody>
 </table>
-<p>Basis: <code>_sessions/_cost/*.json</code>. <strong>Result:</strong> right after a summary the conversation read 243k per request; as the same conversation grew through Build it read 508k, about 2.1 times as much. The S1 tail, late in another long conversation, read 486k. The data support the assumption in direction: per-request cost rises with conversation length, and a fresh start (or summary) resets it. <strong>Confounds:</strong> Build reads more large tool outputs (captures, PBIR files) than Design, so part of the rise is work type, not length; and the instruction share is similar (67.7% in S2, 57.6% in S3), so the base context is not what grew. <strong>Conclusion:</strong> not settled by one project, but a 2x gap is large enough that the split at Build should stay the default, and continuing in place should be the owner's explicit choice, as it was here.</p>
+<p>Basis: <code>_sessions/_cost/*.json</code>. <strong>Result:</strong> right after a summary the conversation read 243k per request (S2) and 273k (S3b); as the same conversation grew through Build it read 508k, about 2.1 times as much. The S1 tail, late in another long conversation, read 486k. The data support the assumption in direction: per-request cost rises with conversation length, and a fresh start (or summary) resets it. <strong>Confounds:</strong> Build reads more large tool outputs (captures, PBIR files) than Design, so part of the rise is work type, not length; and the instruction share is similar (67.7% in S2, 57.6% in S3), so the base context is not what grew. <strong>Conclusion:</strong> not settled by one project, but a 2x gap is large enough that the split at Build should stay the default, and continuing in place should be the owner's explicit choice, as it was here.</p>
 <h2 id='c7'>C7 - Folder disposition (proposed; nothing moved without the owner's yes)</h2>
 <table>
 <thead>
@@ -360,7 +366,7 @@
 </tbody>
 </table>
 <h2 id='c8'>C8 - Cost</h2>
-<p><strong>Rates first</strong> (<code>tools/cost_rates.py</code> after <code>--merge</code>): tool calls per request <strong>1.35</strong> (target 2.0+); cache read per request <strong>474,270</strong>; browser share <strong>1%</strong>. Cache read per turn: no record (the usage skill does not measure turns).</p>
+<p><strong>Rates first</strong> (<code>tools/cost_rates.py</code> after <code>--merge</code>): tool calls per request <strong>1.30</strong> (target 2.0+); cache read per request <strong>440,357</strong>; browser share <strong>2%</strong>. Cache read per turn: no record (the usage skill does not measure turns).</p>
 <table>
 <thead>
 <tr>
@@ -402,15 +408,24 @@
 <td style="text-align: right;">57.6</td>
 </tr>
 <tr>
+<td>3b</td>
+<td>Publish deck and all of Close, read after the last summary (taken after the handover draft)</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">12,558,117</td>
+<td style="text-align: right;">184,270</td>
+<td style="text-align: right;">37,879</td>
+<td style="text-align: right;">71.0</td>
+</tr>
+<tr>
 <td>On record</td>
 <td></td>
-<td style="text-align: right;">227</td>
-<td style="text-align: right;">107,659,293</td>
-<td style="text-align: right;">1,402,504</td>
-<td style="text-align: right;">227,984</td>
+<td style="text-align: right;">273</td>
+<td style="text-align: right;">120,217,410</td>
+<td style="text-align: right;">1,586,774</td>
+<td style="text-align: right;">265,863</td>
 <td style="text-align: right;"></td>
 </tr>
 </tbody>
 </table>
-<p>Tool calls on record: 306 (S3's 196 are the whole read's calls minus the S2 read's, per group). No money figure: no price list is recorded for this model.</p>
-<p><strong>What these figures are not: a floor, not a total.</strong> Two stretches have no usage on record, each named: S2 before its summary (most of Design: storyline, data generator, recount, audit, package) and everything after the S3 read (repo, guide, card, deck, this closure, the TE2 run, the handover). The S1 read also carries the engine v215 work, which is not P39's. Ledger row appended to <code>_ENGINE/reference/PROJECT_COST_LEDGER.md</code> and marked FLOOR.</p><footer><p><small>C4: generated from <code>04_Close/CLOSURE.md</code> by <code>build_p39_closure.py</code>. No external assets.</small></p></footer></body></html>
+<p>Tool calls on record: 355 (S3b 49; S3's 196 are the whole read's calls minus the S2 read's, per group). No money figure: no price list is recorded for this model.</p>
+<p><strong>What these figures are not: a floor, not a total.</strong> Two stretches have no usage on record, each named: S2 before its summary (most of Design: storyline, data generator, recount, audit, package) and Publish between the S3 read and the next summary (repo push, guide, portfolio card, outside checks). The reply that answers the last usage read is not counted either. The S1 read also carries the engine v215 work, which is not P39's. Ledger row appended to <code>_ENGINE/reference/PROJECT_COST_LEDGER.md</code> and marked FLOOR.</p><footer><p><small>C4: generated from <code>04_Close/CLOSURE.md</code> by <code>build_p39_closure.py</code>. No external assets.</small></p></footer></body></html>
